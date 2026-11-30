@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, forkJoin, map, of, Subscription } from 'rxjs';
-import { AdView, AnuncioMapa, ChipFiltro, ParadaRuta, ROUTE_ORIGIN, RouteLocation, RutaGuardadaVista, SavedRoute } from '../../model/ad';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { AdView, AnuncioMapa, ChipFiltro, ParadaRuta, ROUTE_ORIGIN, RouteLocation, RutaGuardadaVista } from '../../model/ad';
+import { RutaDTO, RutaResumenDTO } from '../../model/ruta';
 import { POINT_TYPE_KEYS, POINT_TYPES, PointTypeKey, PuntoMapa, RecyclingPoint } from '../../model/point';
 import { MAP_MATERIALS, MATERIALS } from '../../model/material';
 import { Delivery } from '../../model/delivery';
@@ -14,17 +16,19 @@ import { PuntoReciclajeService } from '../../services/punto-reciclaje-service';
 import { NotificacionService } from '../../services/notificacion-service';
 import { BusquedaService } from '../../services/busqueda-service';
 import { RutaService } from '../../services/ruta-service';
+import { IdiomaService } from '../../services/idioma-service';
 import { ACTIVE_STATES, toAd, toLocation, toPickup, toPoint } from '../../core/mappers';
 import { locOf, routeStats, RouteStats, validStops } from '../../core/ruta';
 import { canScan } from '../../core/entregas';
 import { normalizeSearch } from '../../core/utilidades';
 import { errorMessage } from '../../core/http-error';
+import { distancia, numero } from '../../core/formato';
 import { IconoComponent } from '../icono-component/icono-component';
 import { MapaListaComponent } from '../mapa-lista-component/mapa-lista-component';
 import { RutaActivaComponent } from '../ruta-activa-component/ruta-activa-component';
 import { PuntoDetalleComponent } from '../punto-detalle-component/punto-detalle-component';
 import { RutasGuardadasComponent } from '../rutas-guardadas-component/rutas-guardadas-component';
-import { GuardarRutaDialogComponent, RutaNueva } from '../guardar-ruta-dialog-component/guardar-ruta-dialog-component';
+import { GuardarRutaDialogComponent } from '../guardar-ruta-dialog-component/guardar-ruta-dialog-component';
 import { EscanerDialogComponent } from '../escaner-dialog-component/escaner-dialog-component';
 import { ValorarDialogComponent } from '../valorar-dialog-component/valorar-dialog-component';
 
@@ -38,7 +42,7 @@ import { ValorarDialogComponent } from '../valorar-dialog-component/valorar-dial
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IconoComponent, MapaListaComponent, RutaActivaComponent, PuntoDetalleComponent,
-    RutasGuardadasComponent, GuardarRutaDialogComponent, EscanerDialogComponent, ValorarDialogComponent,
+    RutasGuardadasComponent, GuardarRutaDialogComponent, EscanerDialogComponent, ValorarDialogComponent, TranslatePipe,
   ],
   templateUrl: './mapa-component.html',
   styleUrl: './mapa-component.css',
@@ -50,6 +54,8 @@ export class MapaComponent implements OnInit, OnDestroy {
   notificacionService: NotificacionService = inject(NotificacionService);
   busquedaService: BusquedaService = inject(BusquedaService);
   rutaService: RutaService = inject(RutaService);
+  idiomaService: IdiomaService = inject(IdiomaService);
+  translate: TranslateService = inject(TranslateService);
   router: Router = inject(Router);
   route: ActivatedRoute = inject(ActivatedRoute);
 
@@ -66,11 +72,12 @@ export class MapaComponent implements OnInit, OnDestroy {
   pointType = '';
   hiddenTypes: string[] = [];
   selectedPoint: string | null = null;
+  /** Filtros activos: cerca (≤ 5 km), pesado (+20 kg) y hoy. */
   filters: Record<string, boolean> = {};
 
   // ---- Ruta
   optimized = false;
-  loadedRoute = '';
+  loadedRoute: number | null = null;
   routeNotice = '';
   savedPanel = false;
   guardarAbierto = false;
@@ -97,12 +104,20 @@ export class MapaComponent implements OnInit, OnDestroy {
   paradas: ParadaRuta[] = [];
   routeTrace = '';
   rutasGuardadas: RutaGuardadaVista[] = [];
+  rutasCargando = false;
+  rutasError = '';
+  /** Error al pedir el detalle actualizado del punto abierto. */
+  puntoError = '';
+  nuevosCantidad = 0;
+  nuevosDetalle = '';
+  private rutasResumen: RutaResumenDTO[] = [];
   resultado = '';
   vacio = false;
   mensajeVacio = '';
 
   private suscripcion: Subscription;
   private sinParadas = false;
+  private readonly t = (clave: string, params?: Record<string, unknown>): string => this.translate.instant(clave, params);
 
   ngOnInit(): void {
     this.search = this.busquedaService.texto;
@@ -111,6 +126,17 @@ export class MapaComponent implements OnInit, OnDestroy {
       this.selectedPoint = null;
       this.refrescar();
     });
+    // Distancias, ventanas y etiquetas se arman con el idioma: al cambiarlo se vuelven a mapear.
+    this.suscripcion.add(this.idiomaService.getIdiomaCambio().subscribe(() => this.cargar()));
+    this.suscripcion.add(this.rutaService.getListaCambio().subscribe((lista) => {
+      this.rutasResumen = lista;
+      this.rutasCargando = false;
+      this.refrescar();
+    }));
+    this.suscripcion.add(this.rutaService.getErrorCambio().subscribe((mensaje) => {
+      this.rutasCargando = false;
+      this.rutasError = mensaje;
+    }));
     this.leerEnlace();
     this.refrescar();
     this.cargar();
@@ -202,11 +228,11 @@ export class MapaComponent implements OnInit, OnDestroy {
     if (type && (POINT_TYPE_KEYS as string[]).includes(type)) this.pointType = type;
     const hidden = q.get('hidden');
     if (hidden != null) this.hiddenTypes = hidden.split(',').filter((t) => (POINT_TYPE_KEYS as string[]).includes(t));
-    if (q.get('near') === '1') this.filters['Cerca de mí'] = true;
-    if (q.get('heavy') === '1') this.filters['+20 kg'] = true;
-    if (q.get('today') === '1') this.filters['Hoy'] = true;
+    if (q.get('near') === '1') this.filters['cerca'] = true;
+    if (q.get('heavy') === '1') this.filters['pesado'] = true;
+    if (q.get('today') === '1') this.filters['hoy'] = true;
     if (q.get('stops') === 'none') this.sinParadas = true;
-    if (q.get('panel') === 'rutas') this.savedPanel = true;
+    if (q.get('panel') === 'rutas') this.openSaved();
   }
 
   // =====================================================================
@@ -216,7 +242,7 @@ export class MapaComponent implements OnInit, OnDestroy {
     const porPublicacion = new Map(this.pickups.filter((p) => p.publicationId).map((p) => ['a' + p.publicationId, p.id] as [string, string]));
     this.locations = [
       ...this.ads.map((a) => toLocation(a, porPublicacion.get(a.id) ?? null)),
-      ...this.points.map((p) => ({ id: p.id, name: p.name, detail: POINT_TYPES[p.type].label + ' · ' + p.district, x: p.x, y: p.y, kg: 0 })),
+      ...this.points.map((p) => ({ id: p.id, name: p.name, detail: this.t(POINT_TYPES[p.type].label) + ' · ' + p.district, x: p.x, y: p.y, kg: 0 })),
     ];
   }
 
@@ -245,36 +271,36 @@ export class MapaComponent implements OnInit, OnDestroy {
       return {
         ...a,
         stopNumber: stops.indexOf(a.id) + 1,
-        pinLabel: 'Anuncio: ' + a.material + ' · ' + a.place,
+        pinLabel: this.t('mapa.pinAnuncio', { kg: a.kg, material: a.material, lugar: a.place }),
         color: mat.color,
         iconFg: mat.fg,
         claimed,
         featured: a.id === destacado,
-        btnLabel: claimed ? 'Reclamado' : 'Reclamar',
+        btnLabel: this.t(claimed ? 'mapa.reclamado' : 'mapa.reclamar'),
       };
     });
     this.anuncios = this.allAds.filter((a) =>
       normalizeSearch(a.place + ' ' + a.material).includes(query) &&
       this.aceptaMaterial([a.mat]) &&
-      (!f['Cerca de mí'] || parseFloat(a.dist.replace(',', '.')) <= 5) &&
-      (!f['+20 kg'] || parseFloat(a.kg.replace(',', '.')) > 20) &&
-      (!f['Hoy'] || a.window.startsWith('HOY')));
+      (!f['cerca'] || a.distKm <= 5) &&
+      (!f['pesado'] || a.kgNum > 20) &&
+      (!f['hoy'] || a.today));
 
     // Puntos
     this.allPoints = this.points.map((p) => {
       const inRoute = stops.includes(p.id);
       return {
         ...p,
-        typeLabel: POINT_TYPES[p.type].label,
-        pinLabel: POINT_TYPES[p.type].label + ': ' + p.name,
-        distanceLabel: p.distance.toFixed(1).replace('.', ',') + ' KM',
-        ratingLabel: p.rating.toFixed(1).replace('.', ','),
-        tags: p.materials.map((k) => MATERIALS[k].label),
+        typeLabel: this.t(POINT_TYPES[p.type].label),
+        pinLabel: this.t('mapa.pinPunto', { tipo: this.t(POINT_TYPES[p.type].label), nombre: p.name }),
+        distanceLabel: distancia(p.distance).toUpperCase(),
+        ratingLabel: numero(p.rating, 1, 1),
+        tags: p.materials.map((k) => this.t(MATERIALS[k].label)),
         inRoute,
         selected: this.selectedPoint === p.id,
         stopNumber: stops.indexOf(p.id) + 1,
-        routeLabel: inRoute ? 'Agregado a ruta' : 'Agregar a ruta',
-        routeHint: inRoute ? 'Este punto ya está incluido como parada en tu ruta activa.' : 'Punto fijo · no requiere reclamar un anuncio.',
+        routeLabel: this.t(inRoute ? 'puntoDetalle.agregado' : 'puntoDetalle.agregar'),
+        routeHint: this.t(inRoute ? 'puntoDetalle.pistaAgregado' : 'puntoDetalle.pistaAgregar'),
       };
     });
     const visibles = this.allPoints.filter((p) => !this.hiddenTypes.includes(p.type));
@@ -282,45 +308,56 @@ export class MapaComponent implements OnInit, OnDestroy {
       normalizeSearch(p.name + ' ' + p.address + ' ' + p.district).includes(query) &&
       this.aceptaMaterial(p.materials) &&
       (!this.pointType || p.type === this.pointType) &&
-      (!f['Cerca de mí'] || p.distance <= 5));
+      (!f['cerca'] || p.distance <= 5));
 
     this.adPins = esPuntos ? this.allAds : this.anuncios;
     this.pointPins = esPuntos ? this.puntos : visibles;
     this.puntoDetalle = this.allPoints.find((p) => p.id === this.selectedPoint) ?? null;
-    this.resultado = (esPuntos ? this.puntos.length + ' puntos' : this.anuncios.length + ' anuncios') + ' encontrados';
+    this.resultado = esPuntos ? this.t('mapa.resultadoPuntos', { n: this.puntos.length }) : this.t('mapa.resultadoAnuncios', { n: this.anuncios.length });
     this.vacio = esPuntos ? !this.puntos.length : !this.anuncios.length;
-    this.mensajeVacio = esPuntos ? 'No encontramos puntos de reciclaje.' : 'No encontramos anuncios.';
+    this.mensajeVacio = this.t(esPuntos ? 'mapa.vacioPuntos' : 'mapa.vacioAnuncios');
 
     // Chips
     this.vistas = [
-      { label: 'Anuncios', key: 'anuncios', active: !esPuntos, kind: 'view' },
-      { label: 'Puntos', key: 'puntos', active: esPuntos, kind: 'view' },
+      { label: this.t('mapa.vistas.anuncios'), key: 'anuncios', active: !esPuntos, kind: 'view' },
+      { label: this.t('mapa.vistas.puntos'), key: 'puntos', active: esPuntos, kind: 'view' },
     ];
-    const etiquetas = esPuntos ? ['Cerca de mí'] : ['Cerca de mí', '+20 kg', 'Hoy'];
+    const claves = esPuntos ? ['cerca'] : ['cerca', 'pesado', 'hoy'];
     this.filtroChips = [
-      ...etiquetas.map((l): ChipFiltro => ({ label: l, key: l, active: !!f[l], kind: 'filter' })),
-      ...MAP_MATERIALS.map((k): ChipFiltro => ({ label: MATERIALS[k].label, key: k, active: this.mapMaterial === k, kind: 'material' })),
+      ...claves.map((k): ChipFiltro => ({ label: this.t('mapa.filtros.' + k), key: k, active: !!f[k], kind: 'filter' })),
+      ...MAP_MATERIALS.map((k): ChipFiltro => ({ label: this.t(MATERIALS[k].label), key: k, active: this.mapMaterial === k, kind: 'material' })),
     ];
     this.tipoChips = ['', ...POINT_TYPE_KEYS].map((t): ChipFiltro => ({
-      label: t ? POINT_TYPES[t as PointTypeKey].label : 'Todos', key: t, active: this.pointType === t, kind: 'type',
+      label: this.t(t ? POINT_TYPES[t as PointTypeKey].label : 'mapa.todos'), key: t, active: this.pointType === t, kind: 'type',
     }));
-    this.leyenda = POINT_TYPE_KEYS.map((t) => ({ type: t, label: POINT_TYPES[t].label, active: !this.hiddenTypes.includes(t) }));
+    this.leyenda = POINT_TYPE_KEYS.map((t) => ({ type: t, label: this.t(POINT_TYPES[t].label), active: !this.hiddenTypes.includes(t) }));
 
     // Ruta
     this.stats = routeStats(this.locations, stops);
     this.paradas = this.stats.stops.map((p, i) => ({ ...p, number: i + 1 }));
     this.routeTrace = [ROUTE_ORIGIN, ...this.stats.stops].map((p) => p.x + ',' + p.y).join(' ');
-    this.rutasGuardadas = this.rutaService.savedRoutes.map((r) => {
-      const m = routeStats(this.locations, r.stops);
-      return { ...r, count: m.stops.length, distance: m.distanceLabel, minutes: m.minutes };
-    });
+    this.rutasGuardadas = this.rutasResumen.map((r) => ({
+      id: r.id, name: r.nombre, description: r.descripcion ?? '', count: Number(r.totalParadas ?? 0),
+      distance: distancia(Number(r.distanciaTotalKm ?? 0)), minutes: Number(r.tiempoEstimadoMin ?? 0),
+    }));
+
+    // Anuncios nuevos: publicados en los últimos 30 min y sin reclamar.
+    const ahora = Date.now();
+    const limite = ahora - 30 * 60000;
+    const nuevos = this.allAds.filter((a) => !a.claimed && a.publicadoEn >= limite && a.publicadoEn <= ahora);
+    this.nuevosCantidad = nuevos.length;
+    this.nuevosDetalle = [...new Set(nuevos.map((a) => a.material))].slice(0, 3).join(' · ');
   }
 
   routeKg(): string {
-    return this.stats.kg.replace('.', ',');
+    return this.stats.kg;
   }
   routeMeta(): string {
-    return this.stats.stops.length + ' paradas';
+    return this.t('mapa.paradas', { n: this.stats.stops.length });
+  }
+  /** «3 paradas · 2.1 km · 12 min» para el diálogo de guardar. */
+  resumenRuta(): string {
+    return this.t('mapa.resumenRuta', { paradas: this.routeMeta(), distancia: this.stats.distanceLabel, minutos: this.stats.minutes });
   }
   routeCanScan(): boolean {
     return this.stats.stops.some((p) => p.pickup);
@@ -359,14 +396,39 @@ export class MapaComponent implements OnInit, OnDestroy {
     this.refrescar();
   }
 
+  /** Abre el detalle del punto y pide sus datos actualizados (GET /recycling-points/{id}). */
   openPoint(id: string): void {
     this.selectedPoint = id;
+    this.puntoError = '';
     this.refrescar();
+    this.puntoService.listId(Number(id.slice(1))).subscribe({
+      next: (dto) => {
+        if (!dto) return;
+        const actualizado = toPoint(dto);
+        this.points = this.points.map((p) => (p.id === actualizado.id ? actualizado : p));
+        this.puntoService.setList(this.points);
+        this.refrescar();
+      },
+      error: (e) => (this.puntoError = errorMessage(e)),
+    });
   }
 
   closePoint(): void {
+    const id = this.selectedPoint;
     this.selectedPoint = null;
     this.refrescar();
+    // El foco vuelve a la tarjeta (o al pin) desde donde se abrió el detalle.
+    if (id) this.enfocar('[data-point-card="' + id + '"], [data-point-pin="' + id + '"]');
+  }
+
+  /** Cierra el panel de rutas guardadas y devuelve el foco al botón que lo abrió. */
+  cerrarRutas(): void {
+    this.savedPanel = false;
+    this.enfocar('[data-abrir-rutas]');
+  }
+
+  private enfocar(selector: string): void {
+    setTimeout(() => (document.querySelector(selector) as HTMLElement | null)?.focus());
   }
 
   // =====================================================================
@@ -391,14 +453,14 @@ export class MapaComponent implements OnInit, OnDestroy {
   addToRoute(id: string): void {
     this.rutaService.stops = validStops(this.locations, [...this.rutaService.stops, id]);
     this.optimized = false;
-    this.loadedRoute = '';
+    this.loadedRoute = null;
     this.refrescar();
   }
 
   removeStop(id: string): void {
     this.rutaService.removeStop(id);
     this.optimized = false;
-    this.loadedRoute = '';
+    this.loadedRoute = null;
     this.refrescar();
   }
 
@@ -429,7 +491,7 @@ export class MapaComponent implements OnInit, OnDestroy {
   optimizeRoute(): void {
     const paradas = this.rutaService.stops;
     if (!paradas.length) {
-      this.routeNotice = 'Agrega paradas para optimizar la ruta.';
+      this.routeNotice = this.t('mapa.avisos.sinParadas');
       this.refrescar();
       return;
     }
@@ -437,7 +499,7 @@ export class MapaComponent implements OnInit, OnDestroy {
     const anuncios = paradas.filter((s) => !s.startsWith('p'));
     if (!puntos.length) {
       this.optimized = true;
-      this.routeNotice = 'Solo hay anuncios en la ruta: el servidor optimiza puntos de reciclaje; se mantiene su orden.';
+      this.routeNotice = this.t('mapa.avisos.soloAnuncios');
       this.refrescar();
       return;
     }
@@ -446,56 +508,82 @@ export class MapaComponent implements OnInit, OnDestroy {
         const orden = [...r.paradas].sort((a, b) => a.orden - b.orden).map((p) => 'p' + p.puntoReciclajeId);
         this.rutaService.stops = [...orden, ...anuncios];
         this.optimized = true;
-        const km = r.distanciaTotalKm.toFixed(1).replace('.', ',');
-        this.routeNotice = `Ruta optimizada con OSRM: ${km} km · ${r.tiempoEstimadoMin} min.` + (anuncios.length ? ' Los anuncios van al final.' : '');
+        this.routeNotice = this.t('mapa.avisos.optimizada', { distancia: distancia(r.distanciaTotalKm), minutos: r.tiempoEstimadoMin })
+          + (anuncios.length ? ' ' + this.t('mapa.avisos.anunciosAlFinal') : '');
         this.refrescar();
       },
       error: () => {
-        this.routeNotice = 'No se pudo optimizar: el servicio de rutas no responde.';
+        this.routeNotice = this.t('mapa.avisos.noOptimizada');
         this.refrescar();
       },
     });
   }
 
-  saveRoute(datos: RutaNueva): void {
-    const id = this.rutaService.newRouteId();
-    this.rutaService.savedRoutes = [...this.rutaService.savedRoutes, { id, name: datos.nombre, description: datos.descripcion, stops: this.rutaService.stops.slice() }];
-    this.loadedRoute = id;
-    this.savedPanel = true;
+  /** Ids de los puntos de reciclaje de la ruta activa, en orden (lo único que guarda el back). */
+  puntosDeRuta(): number[] {
+    return this.rutaService.stops.filter((s) => s.startsWith('p')).map((s) => Number(s.slice(1)));
+  }
+  /** true si la ruta tiene anuncios: esos no se guardan (el back solo guarda puntos). */
+  hayAnunciosEnRuta(): boolean {
+    return this.rutaService.stops.some((s) => !s.startsWith('p'));
+  }
+
+  /** La ruta ya se guardó en el back (POST /routes desde el diálogo). */
+  onRutaGuardada(ruta: RutaDTO): void {
     this.guardarAbierto = false;
-    this.routeNotice = 'Ruta guardada: ' + datos.nombre;
+    this.loadedRoute = ruta.id;
+    this.routeNotice = this.t('mapa.avisos.guardada', { nombre: ruta.nombre });
+    if (this.savedPanel) this.rutaService.actualizarLista();
     this.refrescar();
   }
 
+  /** Abre el panel y pide las rutas guardadas (GET /routes). */
   openSaved(): void {
     this.savedPanel = true;
     this.selectedPoint = null;
+    this.rutasCargando = true;
+    this.rutasError = '';
+    this.rutaService.actualizarLista();
     this.refrescar();
   }
 
-  loadSavedRoute(r: SavedRoute): void {
-    this.rutaService.stops = r.stops.filter((id) => {
-      const p = locOf(this.locations, id);
-      const estado = this.pickups.find((x) => x.id === p?.pickup)?.state ?? '';
-      return !p?.pickup || !['Cancelado', 'Completado'].includes(estado);
+  /** Reutiliza una ruta guardada (GET /routes/{id}): sus puntos pasan a ser la ruta activa. */
+  loadSavedRoute(r: RutaGuardadaVista): void {
+    this.rutasError = '';
+    this.rutaService.listId(r.id).subscribe({
+      next: (ruta) => {
+        const pedidas = [...ruta.paradas].sort((a, b) => a.orden - b.orden).map((p) => 'p' + p.puntoReciclajeId);
+        const disponibles = validStops(this.locations, pedidas);
+        this.rutaService.stops = disponibles;
+        this.loadedRoute = ruta.id;
+        this.optimized = false;
+        this.savedPanel = false;
+        this.selectedPoint = null;
+        this.mapMaterial = '';
+        this.pointType = '';
+        this.hiddenTypes = [];
+        this.filters = {};
+        this.routeNotice = disponibles.length < pedidas.length
+          ? this.t('mapa.avisos.cargadaIncompleta', { nombre: ruta.nombre, n: pedidas.length - disponibles.length })
+          : this.t('mapa.avisos.cargada', { nombre: ruta.nombre });
+        this.busquedaService.setTexto('');
+        this.refrescar();
+      },
+      error: (e) => (this.rutasError = errorMessage(e)),
     });
-    this.loadedRoute = r.id;
-    this.optimized = false;
-    this.savedPanel = false;
-    this.selectedPoint = null;
-    this.mapMaterial = '';
-    this.pointType = '';
-    this.hiddenTypes = [];
-    this.filters = {};
-    this.routeNotice = 'Ruta cargada: ' + r.name;
-    this.busquedaService.setTexto('');
   }
 
-  removeSavedRoute(r: SavedRoute): void {
-    this.rutaService.savedRoutes = this.rutaService.savedRoutes.filter((s) => s.id !== r.id);
-    if (this.loadedRoute === r.id) this.loadedRoute = '';
-    this.routeNotice = 'Ruta eliminada: ' + r.name;
-    this.refrescar();
+  /** Elimina una ruta guardada (DELETE /routes/{id}); el panel pide confirmación antes. */
+  removeSavedRoute(r: RutaGuardadaVista): void {
+    this.rutasError = '';
+    this.rutaService.delete(r.id).subscribe({
+      next: () => {
+        if (this.loadedRoute === r.id) this.loadedRoute = null;
+        this.routeNotice = this.t('mapa.avisos.eliminada', { nombre: r.name });
+        this.rutaService.actualizarLista();
+      },
+      error: (e) => (this.rutasError = errorMessage(e)),
+    });
   }
 
   /** Recojo de la primera parada que ya es una recolección. */

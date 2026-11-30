@@ -112,7 +112,7 @@ describe('LoginService', () => {
     entrar('rec@qhurinet.pe');
     service.sessionExpired();
     expect(service.isAuthenticated()).toBeFalse();
-    expect(service.aviso).toContain('venció');
+    expect(service.aviso).toBe('acceso.avisos.sesionVencida');
     expect(navigate).toHaveBeenCalledWith(['/login']);
   });
 });

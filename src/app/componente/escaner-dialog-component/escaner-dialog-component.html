@@ -1,18 +1,20 @@
 <div class="flow-overlay">
-  <form role="dialog" class="dialogo" [formGroup]="form" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" aria-modal="true" aria-label="Confirmar entrega" (keydown.escape)="cerrar.emit()" (ngSubmit)="confirmar()">
+  <div role="dialog" class="dialogo" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" aria-modal="true" aria-labelledby="escaner-kicker escaner-titulo" aria-describedby="escaner-texto" (keydown.escape)="cerrar.emit()">
+  <form class="formulario-dialogo" [formGroup]="form" (ngSubmit)="confirmar()">
     <div class="cabecera">
       <div>
-        <div class="kicker">CONFIRMAR ENTREGA</div>
-        <div class="titulo">{{ titulo() }}</div>
+        <h2 class="kicker" id="escaner-kicker">{{ 'escaner.kicker' | translate }}</h2>
+        <div class="titulo" id="escaner-titulo">{{ titulo() }}</div>
       </div>
-      <button type="button" class="cerrar" title="Cerrar" aria-label="Cerrar" (click)="cerrar.emit()">×</button>
+      <button type="button" class="cerrar" [title]="'comun.cerrar' | translate" [attr.aria-label]="'comun.cerrar' | translate" (click)="cerrar.emit()">×</button>
     </div>
     <div class="cuerpo">
-      <div class="texto">Pide al generador el código de entrega (lo ve en su chat de esta recolección) e ingrésalo. Al confirmar se registra la entrega.</div>
-      <label class="etiqueta">Código de entrega<input class="flow-field" aria-label="Código de entrega" formControlName="codigo" (input)="error = ''" placeholder="Código de entrega" maxlength="36" autocomplete="off" spellcheck="false" /></label>
-      @if (error) { <div role="alert" class="error">{{ error }}</div> }
-      @if (bloqueada()) { <div role="status" class="aviso">Esta entrega ya está {{ entrega.state }}.</div> }
-      <button type="submit" class="flow-button confirmar" [disabled]="bloqueada()">Confirmar entrega</button>
+      <div class="texto" id="escaner-texto">{{ 'escaner.texto' | translate }}</div>
+      <label class="etiqueta">{{ 'escaner.codigo' | translate }}<input class="flow-field" [attr.aria-invalid]="!!error" [attr.aria-describedby]="error ? 'escaner-error' : null" formControlName="codigo" (input)="error = ''" [placeholder]="'escaner.codigo' | translate" maxlength="36" autocomplete="off" spellcheck="false" /></label>
+      @if (error) { <div role="alert" id="escaner-error" class="error">{{ error }}</div> }
+      @if (bloqueada()) { <div role="status" class="aviso">{{ 'escaner.cerrada' | translate: { estado: (estadoClave(entrega.state) | translate) } }}</div> }
+      <button type="submit" class="flow-button confirmar" [disabled]="bloqueada() || enviando" [attr.aria-busy]="enviando">{{ 'escaner.confirmar' | translate }}</button>
     </div>
   </form>
+  </div>
 </div>

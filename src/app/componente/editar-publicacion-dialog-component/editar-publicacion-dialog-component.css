@@ -1,0 +1,130 @@
+.dialogo {
+  width: 520px;
+}
+
+.cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.titulo {
+  font-size: 17px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.foto-fila {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.foto {
+  width: 96px;
+  height: 96px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex: none;
+}
+
+.foto-vacia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8px;
+  background: #eceee7;
+  color: #5d6b5f;
+  font-size: 11px;
+}
+
+.foto-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.en-linea {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+}
+
+/* Oculto a la vista pero alcanzable con teclado y lector de pantalla. */
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+label:has(.oculto:focus-visible) {
+  outline: 2px solid #3f6224;
+  outline-offset: 2px;
+}
+
+.dos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.etiqueta {
+  font-size: 12px;
+  font-weight: 600;
+  color: #3d4a3f;
+}
+
+.nota {
+  font-size: 12px;
+  color: #5d6b5f;
+  background: #f4f5f0;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.datos {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.datos div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.datos dt {
+  color: #5d6b5f;
+}
+
+.datos dd {
+  margin: 0;
+  text-align: right;
+}
+
+.estado {
+  font-size: 12px;
+  color: #5d6b5f;
+}
+
+.aviso {
+  font-size: 12px;
+  color: #3f6224;
+}
+
+.error {
+  font-size: 12px;
+  color: #9a4a34;
+  margin-top: 6px;
+}
+
+.botones {
+  display: flex;
+  gap: 10px;
+}

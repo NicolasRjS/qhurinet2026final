@@ -1,23 +1,38 @@
 <div class="flow-overlay">
-  <div class="flow-dialog dialogo" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-label="Seguimiento del recolector" (keydown.escape)="cerrar.emit()">
+  <div class="flow-dialog dialogo" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-labelledby="seguimiento-kicker seguimiento-titulo" (keydown.escape)="cerrar.emit()">
     <div class="cabecera">
-      <div><div class="flow-heading">SEGUIMIENTO DEL RECOLECTOR</div><div class="titulo">{{ entrega.person }}</div></div>
-      <button type="button" class="flow-button" aria-label="Cerrar seguimiento" (click)="cerrar.emit()">×</button>
+      <div><h2 class="flow-heading" id="seguimiento-kicker">{{ 'seguimiento.kicker' | translate }}</h2><div class="titulo" id="seguimiento-titulo">{{ datos?.recolector || entrega.person }}</div></div>
+      <button type="button" class="flow-button" [attr.aria-label]="'seguimiento.cerrar' | translate" (click)="cerrar.emit()">×</button>
     </div>
-    <div class="estado">
-      <div><div role="status" class="negrita">{{ estado() }}</div><div class="destino">Destino: {{ entrega.address }}</div></div>
-      <div class="eta"><div class="eta-num">{{ eta() }} min</div><div class="eta-texto">Llegada estimada</div></div>
+
+    <!-- Se actualiza cada 15 s: el lector de pantalla solo anuncia cuando el texto cambia. -->
+    <div class="estado" role="status" aria-live="polite">
+      <div>
+        <div class="negrita">{{ textoEstado() | translate: { hora: actualizado } }}</div>
+        <div class="destino">{{ 'seguimiento.destino' | translate: { direccion: datos?.destino || entrega.address || entrega.place || '—' } }}</div>
+      </div>
+      <div class="eta">
+        <div class="eta-num">{{ datos?.minutosEstimados != null ? ('comun.minutos' | translate: { n: datos.minutosEstimados }) : '—' }}</div>
+        <div class="eta-texto">{{ 'seguimiento.llegada' | translate }}</div>
+      </div>
     </div>
+
     <div class="mapa">
-      <svg viewBox="0 0 1000 700" preserveAspectRatio="none" class="lienzo">
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 1000 700" preserveAspectRatio="none" class="lienzo">
         <rect x="40" y="40" width="200" height="180" rx="6" fill="#dde3d5"></rect><rect x="300" y="40" width="300" height="180" rx="6" fill="#dde3d5"></rect><rect x="660" y="40" width="300" height="200" rx="6" fill="#d5e0cb"></rect>
         <rect x="40" y="280" width="200" height="360" rx="6" fill="#dde3d5"></rect><rect x="300" y="280" width="300" height="360" rx="6" fill="#dde3d5"></rect><rect x="660" y="280" width="300" height="360" rx="6" fill="#dde3d5"></rect>
         <path d="M0 240 H1000 M0 500 H1000 M260 0 V700 M640 0 V700" stroke="#ffffff" stroke-width="14"></path>
-        <path d="M150 560 L800 175" stroke="#16281f" stroke-width="9" fill="none"></path><path d="M150 560 L800 175" stroke="#a3d24a" stroke-width="5" fill="none"></path>
+        @if (marcador) {
+          <path [attr.d]="trazo()" stroke="#16281f" stroke-width="9" fill="none"></path><path [attr.d]="trazo()" stroke="#a3d24a" stroke-width="5" fill="none"></path>
+        }
       </svg>
-      <div class="destino-pin">Tu dirección</div>
-      <div aria-label="Posición del recolector" class="marcador" [style.left.%]="marcadorLeft()" [style.top.%]="marcadorTop()"><span class="marcador-icono"><app-icono-component nombre="perfil" /></span></div>
+      <div class="destino-pin" aria-hidden="true" [style.left.%]="destino.x" [style.top.%]="destino.y">{{ 'seguimiento.tuDireccion' | translate }}</div>
+      @if (marcador) {
+        <div role="img" [attr.aria-label]="'seguimiento.posicion' | translate" class="marcador" [style.left.%]="marcador.x" [style.top.%]="marcador.y"><span class="marcador-icono"><app-icono-component nombre="perfil" /></span></div>
+      }
     </div>
-    <div class="nota">Ubicación y tiempos simulados para la demostración.</div>
+
+    @if (estado === 'error') { <div role="alert" class="error">{{ error }}</div> }
+    <div class="nota">{{ 'seguimiento.nota' | translate }}</div>
   </div>
 </div>

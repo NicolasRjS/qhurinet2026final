@@ -1,6 +1,9 @@
+import { AsyncPipe } from '@angular/common';
+import { ArchivoPipe } from '../../core/archivo-pipe';
 import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { A11yModule } from '@angular/cdk/a11y';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { map, of, switchMap } from 'rxjs';
 import { Profile } from '../../model/profile';
 import { PerfilUsuarioDTO } from '../../model/perfil-usuario';
@@ -16,7 +19,7 @@ import { errorMessage } from '../../core/http-error';
   selector: 'app-editar-perfil-dialog-component',
   // Angular 22 usa OnPush por defecto; Eager revisa el componente en cada ciclo, como en la referencia (Angular 20).
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ReactiveFormsModule, A11yModule],
+  imports: [ReactiveFormsModule, A11yModule, TranslatePipe, AsyncPipe, ArchivoPipe],
   templateUrl: './editar-perfil-dialog-component.html',
   styleUrl: './editar-perfil-dialog-component.css',
 })
@@ -30,11 +33,14 @@ export class EditarPerfilDialogComponent implements OnInit {
 
   fb: FormBuilder = inject(FormBuilder);
   perfilService: PerfilService = inject(PerfilService);
+  translate: TranslateService = inject(TranslateService);
 
   form: FormGroup;
   mats: string[] = [];
   foto = '';
   errores: Record<string, string> = {};
+  /** Evita el doble envío mientras se guarda. */
+  guardando = false;
   private archivoFoto: File | null = null;
 
   ngOnInit(): void {
@@ -78,12 +84,13 @@ export class EditarPerfilDialogComponent implements OnInit {
   }
 
   guardar(): void {
+    if (this.guardando) return;
     const v = this.form.value;
     const errores: Record<string, string> = {};
     const telefono = String(v.phone ?? '');
-    if (!String(v.name ?? '').trim()) errores['name'] = 'El nombre no puede quedar vacío.';
-    if (!/^\d{9}$/.test(telefono.replace(/^\+?51/, '').replace(/\D/g, ''))) errores['phone'] = 'Ingresa un teléfono de 9 dígitos.';
-    if (!this.mats.length && !this.esGenerador) errores['mats'] = 'Elige al menos un material.';
+    if (!String(v.name ?? '').trim()) errores['name'] = this.translate.instant('editarPerfil.errores.nombre');
+    if (!/^\d{9}$/.test(telefono.replace(/^\+?51/, '').replace(/\D/g, ''))) errores['phone'] = this.translate.instant('editarPerfil.errores.telefono');
+    if (!this.mats.length && !this.esGenerador) errores['mats'] = this.translate.instant('editarPerfil.errores.materiales');
     if (Object.keys(errores).length) {
       this.errores = errores;
       return;
@@ -92,6 +99,7 @@ export class EditarPerfilDialogComponent implements OnInit {
       .map((k) => this.categorias.find((c) => matKey(c.nombre) === k)?.id)
       .filter((x): x is number => x !== undefined);
     const archivo = this.archivoFoto;
+    this.guardando = true;
     this.perfilService.update({
       nombreCompleto: String(v.name).trim().slice(0, 60),
       telefono: telefono.replace(/\s/g, ''),
@@ -100,8 +108,14 @@ export class EditarPerfilDialogComponent implements OnInit {
     }).pipe(
       switchMap((p) => (archivo ? this.perfilService.uploadAvatar(archivo).pipe(map((a) => ({ ...p, fotoPerfilUrl: a.fotoPerfilUrl }))) : of(p))),
     ).subscribe({
-      next: (p) => this.guardado.emit(p),
-      error: (e) => (this.errores = { form: errorMessage(e) }),
+      next: (p) => {
+        this.guardando = false;
+        this.guardado.emit(p);
+      },
+      error: (e) => {
+        this.guardando = false;
+        this.errores = { form: errorMessage(e) };
+      },
     });
   }
 }

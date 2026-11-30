@@ -1,36 +1,38 @@
 <div class="flow-overlay">
-  <form class="flow-dialog dialogo" [formGroup]="form" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-label="Editar perfil" (keydown.escape)="cerrar.emit()" (ngSubmit)="guardar()">
-    <div class="cabecera"><span class="titulo">Editar perfil</span><button type="button" class="flow-button" aria-label="Cerrar diálogo" (click)="cerrar.emit()">×</button></div>
+  <div class="flow-dialog dialogo" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-labelledby="editar-perfil-titulo" (keydown.escape)="cerrar.emit()">
+  <form class="formulario-dialogo" [formGroup]="form" (ngSubmit)="guardar()">
+    <div class="cabecera"><h2 class="titulo" id="editar-perfil-titulo">{{ 'perfil.editar' | translate }}</h2><button type="button" class="flow-button" [attr.aria-label]="'comun.cerrarDialogo' | translate" (click)="cerrar.emit()">×</button></div>
     <div class="foto-fila">
       @if (foto) {
-        <img [src]="foto" alt="Vista previa de la foto" class="avatar" />
+        <img [src]="foto | archivo | async" [alt]="'editarPerfil.vistaPrevia' | translate" class="avatar" />
       } @else {
-        <div class="avatar avatar-inicial">{{ inicial() }}</div>
+        <div class="avatar avatar-inicial" aria-hidden="true">{{ inicial() }}</div>
       }
       <div class="foto-botones">
-        <label class="flow-button en-linea">Cambiar foto<input type="file" accept="image/*" aria-label="Cambiar foto" (change)="onFoto($event)" class="oculto" /></label>
-        @if (foto) { <button type="button" class="flow-button flow-danger" (click)="quitarFoto()">Quitar foto</button> }
+        <label class="flow-button en-linea">{{ 'editarPerfil.cambiarFoto' | translate }}<input type="file" accept="image/*" [attr.aria-label]="'editarPerfil.cambiarFoto' | translate" (change)="onFoto($event)" class="oculto" /></label>
+        @if (foto) { <button type="button" class="flow-button flow-danger" (click)="quitarFoto()">{{ 'publicar.quitarFoto' | translate }}</button> }
       </div>
     </div>
     <div>
-      <label class="etiqueta">Nombre<input class="flow-field" aria-label="Nombre" formControlName="name" (input)="limpiarError('name')" maxlength="60" /></label>
-      @if (errores['name']) { <div role="alert" class="error">{{ errores['name'] }}</div> }
+      <label class="etiqueta">{{ 'editarPerfil.nombre' | translate }}<input class="flow-field" autocomplete="name" [attr.aria-invalid]="!!errores['name']" [attr.aria-describedby]="errores['name'] ? 'editar-name-error' : null" formControlName="name" (input)="limpiarError('name')" maxlength="60" /></label>
+      @if (errores['name']) { <div role="alert" id="editar-name-error" class="error">{{ errores['name'] }}</div> }
     </div>
     <div>
-      <label class="etiqueta">Teléfono<input class="flow-field" type="tel" aria-label="Teléfono" formControlName="phone" (input)="limpiarError('phone')" maxlength="20" /></label>
-      @if (errores['phone']) { <div role="alert" class="error">{{ errores['phone'] }}</div> }
+      <label class="etiqueta">{{ 'perfil.telefono' | translate }}<input class="flow-field" type="tel" autocomplete="tel" [attr.aria-invalid]="!!errores['phone']" [attr.aria-describedby]="errores['phone'] ? 'editar-phone-error' : null" formControlName="phone" (input)="limpiarError('phone')" maxlength="20" /></label>
+      @if (errores['phone']) { <div role="alert" id="editar-phone-error" class="error">{{ errores['phone'] }}</div> }
     </div>
-    <label class="etiqueta">Descripción<textarea class="flow-field" aria-label="Descripción" formControlName="bio" maxlength="240" rows="3" placeholder="Cuenta qué recoges, en qué zona y en qué horarios."></textarea></label>
+    <label class="etiqueta">{{ 'editarPerfil.descripcion' | translate }}<textarea class="flow-field" formControlName="bio" maxlength="240" rows="3" [placeholder]="'editarPerfil.descripcionPlaceholder' | translate"></textarea></label>
     <div>
-      <div class="etiqueta">Materiales que manejas</div>
-      <div class="chips">
+      <div class="etiqueta" id="editar-materiales">{{ 'editarPerfil.materiales' | translate }}</div>
+      <div class="chips" role="group" aria-labelledby="editar-materiales" [attr.aria-describedby]="errores['mats'] ? 'editar-mats-error' : null">
         @for (m of matChips(); track m.key) {
-          <button type="button" class="chip" [class.activo]="m.active" [attr.aria-pressed]="m.active" (click)="toggleMat(m.key)">{{ m.label }}</button>
+          <button type="button" class="chip" [class.activo]="m.active" [attr.aria-pressed]="m.active" (click)="toggleMat(m.key)">{{ m.label | translate }}</button>
         }
       </div>
-      @if (errores['mats']) { <div role="alert" class="error">{{ errores['mats'] }}</div> }
+      @if (errores['mats']) { <div role="alert" id="editar-mats-error" class="error">{{ errores['mats'] }}</div> }
     </div>
     @if (errores['form']) { <div role="alert" class="error">{{ errores['form'] }}</div> }
-    <div class="botones"><button type="submit" class="flow-button flow-primary">Guardar cambios</button><button type="button" class="flow-button" (click)="cerrar.emit()">Cancelar</button></div>
+    <div class="botones"><button type="submit" class="flow-button flow-primary" [disabled]="guardando" [attr.aria-busy]="guardando">{{ 'editarPerfil.guardar' | translate }}</button><button type="button" class="flow-button" (click)="cerrar.emit()">{{ 'comun.cancelar' | translate }}</button></div>
   </form>
+  </div>
 </div>

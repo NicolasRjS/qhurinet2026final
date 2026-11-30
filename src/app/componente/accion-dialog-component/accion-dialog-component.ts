@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { A11yModule } from '@angular/cdk/a11y';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 import { Delivery, DeliveryAction, rowRole, SLOT_OPTIONS, TIME_SLOTS } from '../../model/delivery';
 import { SolicitudService } from '../../services/solicitud-service';
@@ -15,7 +16,7 @@ import { errorMessage } from '../../core/http-error';
   selector: 'app-accion-dialog-component',
   // Angular 22 usa OnPush por defecto; Eager revisa el componente en cada ciclo, como en la referencia (Angular 20).
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ReactiveFormsModule, A11yModule],
+  imports: [ReactiveFormsModule, A11yModule, TranslatePipe],
   templateUrl: './accion-dialog-component.html',
   styleUrl: './accion-dialog-component.css',
 })
@@ -32,9 +33,12 @@ export class AccionDialogComponent implements OnInit {
   solicitudService: SolicitudService = inject(SolicitudService);
   publicacionService: PublicacionService = inject(PublicacionService);
   rutaService: RutaService = inject(RutaService);
+  translate: TranslateService = inject(TranslateService);
 
   form: FormGroup;
   error = '';
+  /** Evita el doble envío mientras responde el servidor. */
+  enviando = false;
   readonly hoy = todayDate();
   readonly franjas = SLOT_OPTIONS;
 
@@ -48,9 +52,9 @@ export class AccionDialogComponent implements OnInit {
   }
 
   titulo(): string {
-    if (this.tipo === 'cancelar') return 'Cancelar recolección';
-    if (this.tipo === 'coordinar') return 'Coordinar recolección';
-    return 'Reprogramar recolección';
+    if (this.tipo === 'cancelar') return 'accion.titulos.cancelar';
+    if (this.tipo === 'coordinar') return 'accion.titulos.coordinar';
+    return 'accion.titulos.reprogramar';
   }
 
   bloqueada(): boolean {
@@ -59,7 +63,7 @@ export class AccionDialogComponent implements OnInit {
 
   confirmar(): void {
     const row = this.entrega;
-    if (this.bloqueada()) return;
+    if (this.bloqueada() || this.enviando) return;
     if (this.tipo === 'cancelar') {
       this.cancelar(row);
       return;
@@ -68,27 +72,24 @@ export class AccionDialogComponent implements OnInit {
     const fecha: string = this.form.value.fecha;
     const franja: string = this.form.value.franja;
     if (!validDate(fecha) || fecha < this.hoy) {
-      this.error = 'Elige una fecha válida desde hoy.';
+      this.error = this.translate.instant('accion.errores.fecha');
       return;
     }
     if (!TIME_SLOTS.includes(franja)) {
-      this.error = 'Elige una franja horaria.';
+      this.error = this.translate.instant('accion.errores.franja');
       return;
     }
     const cuando = fecha + 'T00:00:00';
     const llamada: Observable<unknown> = this.tipo === 'coordinar'
       ? this.solicitudService.coordinate(row.requestId, cuando, franja)
       : this.solicitudService.reschedule(row.requestId, cuando, franja);
-    llamada.subscribe({
-      next: () => this.completado.emit(),
-      error: (e) => (this.error = errorMessage(e)),
-    });
+    this.enviar(llamada, () => this.completado.emit());
   }
 
   private cancelar(row: Delivery): void {
     const motivo = String(this.form.value.motivo ?? '').trim();
     if (!motivo) {
-      this.error = 'Indica el motivo de la cancelación.';
+      this.error = this.translate.instant('accion.errores.motivo');
       return;
     }
     // El generador cancela su publicación (aunque nadie la haya reclamado); el reciclador cancela su recolección.
@@ -100,12 +101,23 @@ export class AccionDialogComponent implements OnInit {
     } else {
       return;
     }
+    this.enviar(llamada, () => {
+      this.rutaService.removeStop('a' + row.publicationId);
+      this.completado.emit();
+    });
+  }
+
+  private enviar(llamada: Observable<unknown>, listo: () => void): void {
+    this.enviando = true;
     llamada.subscribe({
       next: () => {
-        this.rutaService.removeStop('a' + row.publicationId);
-        this.completado.emit();
+        this.enviando = false;
+        listo();
       },
-      error: (e) => (this.error = errorMessage(e)),
+      error: (e) => {
+        this.enviando = false;
+        this.error = errorMessage(e);
+      },
     });
   }
 }

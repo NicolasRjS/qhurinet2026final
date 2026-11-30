@@ -1,10 +1,14 @@
 <div class="pantalla">
   <div>
     @if (error) { <div role="alert" class="error">{{ error }}</div> }
+    @if (ubicacion !== 'inactiva') {
+      <div role="status" class="ubicacion" [class.aviso-ubicacion]="ubicacion !== 'compartiendo'">{{ ('recojos.ubicacion.' + ubicacion) | translate }}</div>
+    }
+    @if (cargando) { <div role="status" class="cargando">{{ 'comun.cargando' | translate }}</div> }
     <app-tabla-entregas-component modo="recojos" [filas]="filas" [pestana]="pestana" (accion)="onAccion($event)" />
   </div>
 
-  <app-resumen-mes-component kgLabel="kg recuperados" countLabel="recojos" />
+  <app-resumen-mes-component kgLabel="resumenMes.kgRecuperados" countLabel="resumenMes.recojos" />
 </div>
 
 @if (dialogo && entregaAccion) {

@@ -1,9 +1,9 @@
 @if (!hilos.length) {
-  <div role="status" class="vacio">Aún no tienes conversaciones. Se crean cuando un reciclador reclama un anuncio.</div>
+  <div role="status" class="vacio">{{ 'listaChats.vacio' | translate }}</div>
 }
 @for (t of hilos; track t.id) {
-  <button type="button" class="hilo" [class.activo]="activo === t.id" (click)="seleccionar.emit(t.id)">
-    <div class="iniciales">{{ t.initials }}</div>
+  <button type="button" class="hilo" [class.activo]="activo === t.id" [attr.aria-current]="activo === t.id ? 'true' : null" (click)="seleccionar.emit(t.id)">
+    <div class="iniciales" aria-hidden="true">{{ t.initials }}</div>
     <div class="cuerpo">
       <div class="fila">
         <div class="nombre">{{ t.name }}</div>

@@ -30,7 +30,7 @@
   font-family: 'IBM Plex Mono', monospace;
   font-size: 10px;
   letter-spacing: 0.06em;
-  color: #6c7a6e;
+  color: #5d6b5f;
   padding-bottom: 6px;
   border-bottom: 1px solid #eceee7;
 }
@@ -74,7 +74,7 @@
 .estado-texto {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 10px;
-  color: #8a6a1f;
+  color: #7a5c18;
 }
 
 .aprobado .punto {
@@ -82,7 +82,7 @@
 }
 
 .aprobado .estado-texto {
-  color: #4c7a2f;
+  color: #3f6224;
 }
 
 .subir {
@@ -133,8 +133,18 @@
   display: inline-block;
 }
 
+/* Oculto a la vista pero alcanzable con teclado y lector de pantalla. */
 .oculto {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+label:has(.oculto:focus-visible) {
+  outline: 2px solid #3f6224;
+  outline-offset: 2px;
 }
 
 .nombre-archivo {
@@ -145,10 +155,10 @@
 
 .pista {
   font-size: 12px;
-  color: #8b9186;
+  color: #5f6a5c;
 }
 
 .error {
   font-size: 12px;
-  color: #b1573f;
+  color: #9a4a34;
 }

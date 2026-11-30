@@ -1,15 +1,15 @@
-<div class="titulo">Métodos de pago</div>
+<h2 class="titulo" id="metodos-pago-titulo">{{ 'metodosPago.titulo' | translate }}</h2>
 <div class="lista">
   @for (m of metodos; track m.id) {
     <div class="metodo">
       <div class="sello" [style.background]="m.bg" [style.color]="m.fg">{{ m.label }}</div>
       <div class="detalle">{{ m.detail }}</div>
-      @if (m.isDefault) { <div class="predeterminado">Predeterminado</div> }
-      @if (m.canUse) { <button type="button" class="usar" (click)="usar.emit(m.id)">Usar</button> }
+      @if (m.isDefault) { <div class="predeterminado">{{ 'metodosPago.predeterminado' | translate }}</div> }
+      @if (m.canUse) { <button type="button" class="usar" (click)="usar.emit(m.id)" [attr.aria-label]="('metodosPago.usarAria' | translate: { metodo: m.label + ' ' + m.detail })">{{ 'metodosPago.usar' | translate }}</button> }
     </div>
   }
   <button type="button" class="agregar" (click)="agregar.emit()">
-    <div class="sello-vacio">+</div>
-    <div class="agregar-texto">Agregar método</div>
+    <div class="sello-vacio" aria-hidden="true">+</div>
+    <div class="agregar-texto">{{ 'metodosPago.agregar' | translate }}</div>
   </button>
 </div>

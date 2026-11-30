@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LoginService } from '../../services/login-service';
 import { errorMessage } from '../../core/http-error';
 
@@ -8,13 +9,14 @@ import { errorMessage } from '../../core/http-error';
   selector: 'app-verificar-correo-component',
   // Angular 22 usa OnPush por defecto; Eager revisa el componente en cada ciclo, como en la referencia (Angular 20).
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './verificar-correo-component.html',
   styleUrl: './verificar-correo-component.css',
 })
 export class VerificarCorreoComponent implements OnInit {
   loginService: LoginService = inject(LoginService);
   route: ActivatedRoute = inject(ActivatedRoute);
+  translate: TranslateService = inject(TranslateService);
 
   estado: 'loading' | 'ok' | 'error' = 'loading';
   mensaje = '';
@@ -23,7 +25,7 @@ export class VerificarCorreoComponent implements OnInit {
     const token = this.route.snapshot.queryParamMap.get('token');
     if (!token) {
       this.estado = 'error';
-      this.mensaje = 'El enlace no incluye el token de confirmación.';
+      this.mensaje = this.translate.instant('verificarCorreo.sinToken');
       return;
     }
     this.loginService.verifyEmail(token).subscribe({

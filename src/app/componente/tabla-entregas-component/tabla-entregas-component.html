@@ -1,76 +1,93 @@
 <div class="tabla">
-  <div role="tablist" aria-label="Estado de las entregas" class="pestanas">
+  <!-- Pestañas (patrón ARIA tabs): flechas, Inicio y Fin mueven entre pestañas. -->
+  <div role="tablist" [attr.aria-label]="'tablaEntregas.pestanasAria' | translate" class="pestanas">
     @for (t of pestanas; track t.key) {
-      <button type="button" role="tab" class="pestana" [class.activa]="pestana === t.key" [attr.aria-selected]="pestana === t.key" [attr.data-tab]="t.key" (click)="cambiarPestana(t.key)">{{ t.label }} · {{ t.count }}</button>
+      <button type="button" role="tab" class="pestana" [id]="idPestana(t.key)" [class.activa]="pestana === t.key" [attr.aria-selected]="pestana === t.key"
+        [attr.aria-controls]="idPanel()" [attr.tabindex]="pestana === t.key ? 0 : -1" [attr.data-tab]="t.key"
+        (click)="cambiarPestana(t.key)" (keydown)="teclaPestana($event)">{{ t.label | translate }} · {{ t.count }}</button>
     }
   </div>
 
-  <div class="fila-grid encabezado">
-    <div>CANT.</div>
-    <div>{{ modo === 'recojos' ? 'MATERIAL / LUGAR' : 'MATERIAL / PUBLICADO' }}</div>
-    <div>{{ modo === 'recojos' ? 'CONTRAPARTE' : 'RECICLADOR' }}</div>
-    <div>VENTANA</div>
-    <div>ESTADO</div>
-    <div></div>
-  </div>
+  <div role="tabpanel" [id]="idPanel()" [attr.aria-labelledby]="idPestana(pestana)">
+    <div role="table" class="tabla-datos" [attr.aria-label]="'tablaEntregas.tablaAria' | translate: { pestana: (etiquetaPestana() | translate) }" [attr.aria-rowcount]="visibles.length + 1">
+      <div role="rowgroup">
+        <div role="row" class="fila-grid encabezado">
+          <div role="columnheader">{{ 'tablaEntregas.cols.cantidad' | translate }}</div>
+          <div role="columnheader">{{ (modo === 'recojos' ? 'tablaEntregas.cols.materialLugar' : 'tablaEntregas.cols.materialPublicado') | translate }}</div>
+          <div role="columnheader">{{ (modo === 'recojos' ? 'tablaEntregas.cols.contraparte' : 'tablaEntregas.cols.reciclador') | translate }}</div>
+          <div role="columnheader">{{ 'tablaEntregas.cols.ventana' | translate }}</div>
+          <div role="columnheader">{{ 'tablaEntregas.cols.estado' | translate }}</div>
+          <div role="columnheader"><span class="sr-only">{{ 'tablaEntregas.cols.acciones' | translate }}</span></div>
+        </div>
+      </div>
 
-  @if (!visibles.length) {
-    <div role="status" class="vacio">{{ textoVacio() }}</div>
-  }
-  @for (p of visibles; track p.id) {
-    <div class="fila-grid fila" [attr.data-delivery-row]="p.id" [style.background]="p.rowBg">
-      <div class="kg">{{ p.kg }}</div>
-      <div>
-        <div class="material">{{ p.material }}</div>
-        @if (p.priority) { <span class="material-tag prioritaria">★ Prioritaria</span> }
-        <div class="lugar">{{ modo === 'recojos' ? p.place : p.posted }}</div>
-      </div>
-      <div class="persona" [style.color]="modo === 'anuncios' ? (p.personFg || '#3d4a3f') : '#3d4a3f'">{{ p.person }}</div>
-      <div class="ventana">{{ p.window }}</div>
-      <div>
-        <div class="estado" [style.background]="p.stateBg" [style.color]="p.stateFg">{{ p.state }}</div>
-      </div>
-      <div class="acciones">
-        <button type="button" class="icono-boton" (click)="emitir('chat', p.id)" title="Abrir chat" aria-label="Abrir chat">
-          <svg viewBox="0 0 24 24"><path d="M3 5 H21 V16 H12 L7 20 V16 H3 Z" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
-        </button>
-        <!-- canRate solo es true en la vista del generador (publicaciones), por eso va fuera del bloque de recojos -->
-        @if (p.canRate) {
-          <button type="button" class="boton-valorar" (click)="emitir('valorar', p.id)" aria-label="Valorar al reciclador">Valorar</button>
-        }
-        @if (modo === 'recojos') {
-          @if (p.canScan) {
-            <button type="button" class="icono-boton" (click)="emitir('escanear', p.id)" title="Escanear QR de entrega" aria-label="Escanear QR de entrega">
-              <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" fill="none" stroke="currentColor" stroke-width="2"></rect><rect x="14" y="4" width="6" height="6" fill="none" stroke="currentColor" stroke-width="2"></rect><rect x="4" y="14" width="6" height="6" fill="none" stroke="currentColor" stroke-width="2"></rect><path d="M14 14 H20 V20 H14 Z" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
-            </button>
+      @for (p of visibles; track p.id) {
+        <!-- Cada entrega es un grupo: la fila de datos y, debajo, sus acciones extra. -->
+        <div role="rowgroup" class="entrada" [attr.data-delivery-row]="p.id" [style.background]="p.rowBg">
+          <div role="row" class="fila-grid fila">
+            <div role="cell" class="kg">{{ p.kg }}</div>
+            <div role="cell">
+              <div class="material">{{ p.material }}</div>
+              @if (p.priority) { <span class="material-tag prioritaria"><span aria-hidden="true">★ </span>{{ 'tablaEntregas.prioritaria' | translate }}</span> }
+              <div class="lugar">{{ modo === 'recojos' ? p.place : p.posted }}</div>
+            </div>
+            <div role="cell" class="persona" [style.color]="modo === 'anuncios' ? (p.personFg || '#3d4a3f') : '#3d4a3f'">{{ p.person }}</div>
+            <div role="cell" class="ventana">{{ p.window }}</div>
+            <div role="cell">
+              <div class="estado" [style.background]="p.stateBg" [style.color]="p.stateFg">{{ estadoClave(p.state) | translate }}</div>
+            </div>
+            <div role="cell" class="acciones">
+              <button type="button" class="icono-boton" (click)="emitir('chat', p.id)" [title]="'comun.abrirChat' | translate" [attr.aria-label]="'comun.abrirChat' | translate">
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 5 H21 V16 H12 L7 20 V16 H3 Z" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+              </button>
+              <!-- canRate solo es true en la vista del generador (publicaciones), por eso va fuera del bloque de recojos -->
+              @if (p.canRate) {
+                <button type="button" class="boton-valorar" (click)="emitir('valorar', p.id)" [attr.aria-label]="'tablaEntregas.valorarAria' | translate">{{ 'tablaEntregas.valorar' | translate }}</button>
+              }
+              @if (modo === 'recojos') {
+                @if (p.canScan) {
+                  <button type="button" class="icono-boton" (click)="emitir('escanear', p.id)" [title]="'tablaEntregas.escanear' | translate" [attr.aria-label]="'tablaEntregas.escanear' | translate">
+                    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" fill="none" stroke="currentColor" stroke-width="2"></rect><rect x="14" y="4" width="6" height="6" fill="none" stroke="currentColor" stroke-width="2"></rect><rect x="4" y="14" width="6" height="6" fill="none" stroke="currentColor" stroke-width="2"></rect><path d="M14 14 H20 V20 H14 Z" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+                  </button>
+                }
+              } @else {
+                <button type="button" class="icono-boton" (click)="emitir('ver', p.id)" [title]="'tablaEntregas.verAnuncio' | translate" [attr.aria-label]="'tablaEntregas.verAnuncioDe' | translate: { material: p.material, kg: p.kg }">
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 12 C5 7.5 8.3 5.5 12 5.5 C15.7 5.5 19 7.5 21.5 12 C19 16.5 15.7 18.5 12 18.5 C8.3 18.5 5 16.5 2.5 12 Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              }
+              <button type="button" class="flow-button boton-menu" [attr.aria-label]="'tablaEntregas.accionesDe' | translate: { material: p.material, kg: p.kg }" [attr.aria-expanded]="menuFila === p.id" [attr.aria-controls]="'menu-' + p.id" (click)="toggleMenu(p.id)">⋯</button>
+            </div>
+          </div>
+          @if (p.canCoordinate) {
+            <div role="row" class="extra"><div role="cell" class="fila-extra"><button type="button" class="flow-button flow-primary" (click)="emitir('coordinar', p.id)">{{ 'tablaEntregas.coordinar' | translate }}</button><span class="nota">{{ 'tablaEntregas.coordinarNota' | translate }}</span></div></div>
           }
-        } @else {
-          <button type="button" class="icono-boton" title="Ver anuncio" aria-label="Ver anuncio">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 12 C5 7.5 8.3 5.5 12 5.5 C15.7 5.5 19 7.5 21.5 12 C19 16.5 15.7 18.5 12 18.5 C8.3 18.5 5 16.5 2.5 12 Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-          </button>
-        }
-        <button type="button" class="flow-button boton-menu" [attr.aria-label]="'Acciones de ' + p.id" [attr.aria-expanded]="menuFila === p.id" (click)="toggleMenu(p.id)">⋯</button>
-      </div>
-      @if (p.canCoordinate) {
-        <div class="fila-extra"><button type="button" class="flow-button flow-primary" (click)="emitir('coordinar', p.id)">Coordinar recolección</button><span class="nota">Acuerda el día y la franja con el generador para confirmarla.</span></div>
-      }
-      @if (p.canStartRoute) {
-        <div class="fila-extra"><button type="button" class="flow-button flow-primary" (click)="emitir('iniciar', p.id)">Iniciar recorrido</button><span class="nota">Al iniciar quedarás «En camino»: se habilitan el QR y el seguimiento.</span></div>
-      }
-      @if (p.canTrack) {
-        <div class="fila-completa"><button type="button" class="flow-button" (click)="emitir('seguir', p.id)">Seguir recolector</button></div>
-      }
-      @if (p.reason) {
-        <div class="fila-completa motivo">Motivo de cancelación: {{ p.reason }}</div>
-      }
-      @if (menuFila === p.id) {
-        <div role="group" class="fila-extra menu" [attr.aria-label]="'Acciones de la recolección ' + p.id">
-          <button type="button" class="flow-button" [disabled]="p.locked" (click)="emitir('reprogramar', p.id)">Reprogramar</button>
-          <button type="button" class="flow-button flow-danger" [disabled]="p.locked" (click)="emitir('cancelar', p.id)">Cancelar recolección</button>
-          <button type="button" class="flow-button" (click)="emitir('prioridad', p.id)" [attr.aria-pressed]="p.priority">{{ p.priorityLabel }}</button>
-          <span class="nota">{{ p.lockHint }}</span>
+          @if (p.canStartRoute) {
+            <div role="row" class="extra"><div role="cell" class="fila-extra"><button type="button" class="flow-button flow-primary" (click)="emitir('iniciar', p.id)">{{ 'tablaEntregas.iniciar' | translate }}</button><span class="nota">{{ 'tablaEntregas.iniciarNota' | translate }}</span></div></div>
+          }
+          @if (p.canTrack) {
+            <div role="row" class="extra"><div role="cell" class="fila-completa"><button type="button" class="flow-button" (click)="emitir('seguir', p.id)">{{ 'tablaEntregas.seguir' | translate }}</button></div></div>
+          }
+          @if (p.reason) {
+            <div role="row" class="extra"><div role="cell" class="fila-completa motivo">{{ 'tablaEntregas.motivo' | translate: { motivo: p.reason } }}</div></div>
+          }
+          @if (menuFila === p.id) {
+            <div role="row" class="extra">
+              <div role="cell" [id]="'menu-' + p.id" class="fila-extra menu">
+                <div role="group" class="menu-botones" [attr.aria-label]="'tablaEntregas.accionesDe' | translate: { material: p.material, kg: p.kg }">
+                  <button type="button" class="flow-button" [disabled]="p.locked" (click)="emitir('reprogramar', p.id)">{{ 'tablaEntregas.reprogramar' | translate }}</button>
+                  <button type="button" class="flow-button flow-danger" [disabled]="p.locked" (click)="emitir('cancelar', p.id)">{{ 'tablaEntregas.cancelar' | translate }}</button>
+                  <button type="button" class="flow-button" (click)="emitir('prioridad', p.id)" [attr.aria-pressed]="p.priority">{{ p.priorityLabel }}</button>
+                </div>
+                <span class="nota">{{ p.lockHint }}</span>
+              </div>
+            </div>
+          }
         </div>
       }
     </div>
-  }
+
+    @if (!visibles.length) {
+      <div role="status" class="vacio">{{ textoVacio() | translate }}</div>
+    }
+  </div>
 </div>

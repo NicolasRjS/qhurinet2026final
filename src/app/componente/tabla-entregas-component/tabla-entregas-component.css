@@ -44,12 +44,32 @@
   border-bottom: 1px solid #eceee7;
 }
 
+/* Una entrega: fila de datos y, debajo, sus filas de acciones extra. */
+.entrada {
+  min-width: 720px;
+  border-bottom: 1px solid #eceee7;
+}
+
+.entrada .fila-grid {
+  border-bottom: none;
+}
+
+.extra {
+  padding: 0 20px 16px;
+}
+
+.menu-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .encabezado {
   padding: 13px 20px;
   font-family: 'IBM Plex Mono', monospace;
   font-size: 10px;
   letter-spacing: 0.06em;
-  color: #6c7a6e;
+  color: #5d6b5f;
 }
 
 .fila {
@@ -77,7 +97,7 @@
 .prioritaria {
   display: inline-block;
   background: #fdf3dd;
-  color: #8a6a1f;
+  color: #7a5c18;
   border-color: #e8b53a;
   margin-top: 6px;
 }
@@ -161,7 +181,7 @@
 }
 
 .motivo {
-  color: #b1573f;
+  color: #9a4a34;
   font-size: 12px;
 }
 

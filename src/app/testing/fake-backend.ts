@@ -48,12 +48,23 @@ function route(api: FakeApi, req: HttpRequest<unknown>, path: string): Observabl
   if (is('POST', /^\/materials\/classify$/)) return api.classify((req.body as unknown as FormData).get('descripcion') as string | null);
   if (is('POST', /^\/routes\/optimize$/)) return api.optimize(b as unknown as { puntosIds: number[] });
   if (is('GET', /^\/recycling-points$/)) return api.points();
+  if (is('GET', /^\/recycling-points\/(\d+)$/)) return api.point(id(/^\/recycling-points\/(\d+)/));
+  // Rutas guardadas
+  if (is('POST', /^\/routes$/)) return api.createRoute(b as never);
+  if (is('GET', /^\/routes$/)) return api.routes();
+  if (is('GET', /^\/routes\/(\d+)$/)) return api.route(id(/^\/routes\/(\d+)/));
+  if (is('DELETE', /^\/routes\/(\d+)$/)) return api.deleteRoute(id(/^\/routes\/(\d+)/));
+  // Archivos protegidos
+  if (is('GET', /^\/files\/.+$/)) return api.file();
   // Publicaciones
   if (is('GET', /^\/publications\/mine$/)) return api.myPublications();
   if (is('GET', /^\/publications\/(\d+)$/)) return api.publication(id(/^\/publications\/(\d+)/));
   if (is('GET', /^\/publications$/)) return api.publications();
   if (is('POST', /^\/publications$/)) return api.createPublication(b as never);
   if (is('PATCH', /^\/publications\/(\d+)\/cancel$/)) return api.cancelPublication(id(/^\/publications\/(\d+)/));
+  if (is('PUT', /^\/publications\/(\d+)$/)) return api.updatePublication(id(/^\/publications\/(\d+)/), b as never);
+  if (is('POST', /^\/publications\/(\d+)\/photo$/)) return api.uploadPhoto(id(/^\/publications\/(\d+)/));
+  if (is('DELETE', /^\/publications\/(\d+)\/photo$/)) return api.deletePhoto(id(/^\/publications\/(\d+)/));
   // Solicitudes de recolección
   const sid = id(/^\/collection-requests\/(\d+)/);
   if (is('POST', /^\/collection-requests$/)) return api.claim(b['publicacionId']);
@@ -69,14 +80,17 @@ function route(api: FakeApi, req: HttpRequest<unknown>, path: string): Observabl
   if (is('POST', /^\/collection-requests\/\d+\/confirm$/)) return api.confirm(sid, b['codigo']);
   if (is('POST', /^\/collection-requests\/\d+\/rating$/)) return api.rate(sid, b['calificacion']);
   if (is('GET', /^\/collection-requests\/\d+\/tracking$/)) return api.tracking(sid);
+  if (is('PUT', /^\/collection-requests\/\d+\/location$/)) return api.updateLocation(sid, b as never);
   if (is('GET', /^\/collection-requests\/\d+\/messages$/)) return api.messages(sid);
   if (is('POST', /^\/collection-requests\/\d+\/messages$/)) return api.sendMessage(sid, b['contenido']);
   // Notificaciones
   if (is('GET', /^\/notifications$/)) return api.notifications();
+  if (is('GET', /^\/notifications\/unread-count$/)) return api.unreadCount();
   if (is('PATCH', /^\/notifications\/read-all$/)) return api.readAllNotifications();
   if (is('PATCH', /^\/notifications\/(\d+)\/read$/)) return api.readNotification(id(/^\/notifications\/(\d+)/));
   // Soporte
   if (is('GET', /^\/faqs$/)) return api.faqs();
+  if (is('GET', /^\/support\/contact$/)) return api.contact();
   if (is('GET', /^\/support-tickets$/)) return api.tickets();
   if (is('POST', /^\/support-tickets$/)) return api.createTicket(b as never);
   if (is('POST', /^\/support-tickets\/(\d+)\/evidence$/)) return api.uploadEvidence(id(/^\/support-tickets\/(\d+)/));

@@ -1,5 +1,6 @@
 // Cuentas, roles, pestañas y cabeceras. Dos tipos de cuenta ↔ dos roles del backend
 // (generador / recolector). El rol lo dicta el servidor al iniciar sesión.
+// Los textos son claves del diccionario (public/i18n/*.json), no texto fijo.
 
 export type AccountType = 'ciudadano' | 'bodega';
 export type Role = 'reciclador' | 'generador';
@@ -8,7 +9,9 @@ export type Tab = 'mapa' | 'recojos' | 'chats' | 'publicar' | 'publicaciones' | 
 
 export class AccountTypeInfo {
   key: AccountType;
+  /** Clave del nombre del tipo de cuenta. */
   label: string;
+  /** Clave de la descripción corta. */
   hint: string;
   role: Role;
   /** id del rol en la tabla `roles` del backend (data.sql: generador=1, recolector=2). */
@@ -16,8 +19,8 @@ export class AccountTypeInfo {
 }
 
 export const ACCOUNT_TYPES: Record<AccountType, AccountTypeInfo> = {
-  ciudadano: { key: 'ciudadano', label: 'Ciudadano', hint: 'Recojo materiales en mi zona', role: 'reciclador', rolId: 2 },
-  bodega: { key: 'bodega', label: 'Bodega o comercio', hint: 'Genero residuos aprovechables', role: 'generador', rolId: 1 },
+  ciudadano: { key: 'ciudadano', label: 'cuentas.ciudadano.nombre', hint: 'cuentas.ciudadano.pista', role: 'reciclador', rolId: 2 },
+  bodega: { key: 'bodega', label: 'cuentas.bodega.nombre', hint: 'cuentas.bodega.pista', role: 'generador', rolId: 1 },
 };
 
 export const ACCOUNT_TYPE_LIST: AccountTypeInfo[] = Object.values(ACCOUNT_TYPES);
@@ -26,25 +29,26 @@ export const ACCOUNT_TYPE_LIST: AccountTypeInfo[] = Object.values(ACCOUNT_TYPES)
 export const RECICLADOR_TABS: Tab[] = ['mapa', 'recojos', 'chats', 'perfil', 'soporte'];
 export const GENERADOR_TABS: Tab[] = ['publicar', 'publicaciones', 'chats', 'perfil', 'soporte'];
 
+/** Clave del nombre de cada pestaña en la barra lateral. */
 export const TAB_LABELS: Record<Tab, string> = {
-  mapa: 'MAPA',
-  recojos: 'RECOJOS',
-  chats: 'CHATS',
-  publicar: 'PUBLICAR',
-  publicaciones: 'ANUNCIOS',
-  perfil: 'PERFIL',
-  soporte: 'SOPORTE',
+  mapa: 'nav.mapa',
+  recojos: 'nav.recojos',
+  chats: 'nav.chats',
+  publicar: 'nav.publicar',
+  publicaciones: 'nav.publicaciones',
+  perfil: 'nav.perfil',
+  soporte: 'nav.soporte',
 };
 
-// Título y subtítulo de la cabecera por pestaña.
+/** Claves del título y del subtítulo (por defecto) de la cabecera por pestaña. */
 export const HEADERS: Record<Tab, [string, string]> = {
-  mapa: ['Materiales disponibles', '14 anuncios activos · radio 5 km · San Isidro'],
-  recojos: ['Mis recojos', '2 activos · 30 completados este mes'],
-  chats: ['Mensajes', '3 conversaciones abiertas'],
-  publicar: ['Anunciar material', 'Publica en menos de un minuto'],
-  publicaciones: ['Mis publicaciones', '3 activos · 12 completados este mes'],
-  perfil: ['Mi perfil', 'Reciclador verificado · Lima Centro'],
-  soporte: ['Soporte', 'Respuesta promedio 12 min · llamada 24/7'],
+  mapa: ['cabecera.mapa.titulo', 'cabecera.mapa.meta'],
+  recojos: ['cabecera.recojos.titulo', 'cabecera.recojos.meta'],
+  chats: ['cabecera.chats.titulo', 'cabecera.chats.meta'],
+  publicar: ['cabecera.publicar.titulo', 'cabecera.publicar.meta'],
+  publicaciones: ['cabecera.publicaciones.titulo', 'cabecera.publicaciones.meta'],
+  perfil: ['cabecera.perfil.titulo', 'cabecera.perfil.meta'],
+  soporte: ['cabecera.soporte.titulo', 'cabecera.soporte.meta'],
 };
 
 /** Pantalla inicial de cada rol. */

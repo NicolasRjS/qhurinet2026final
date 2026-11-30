@@ -1,0 +1,11 @@
+<footer class="pie" [class.oscuro]="tema === 'oscuro'">
+  <span class="marca">© {{ anio }} QhuriNet</span>
+  <nav [attr.aria-label]="'pie.navAria' | translate">
+    <a class="enlace" [href]="terminos()" target="_blank" rel="noopener noreferrer">
+      {{ 'pie.terminos' | translate }}<span class="sr-only"> ({{ 'pie.pestanaNueva' | translate }})</span>
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" class="icono" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 4 H20 V10 M20 4 L11 13 M18 14 V19 A1 1 0 0 1 17 20 H5 A1 1 0 0 1 4 19 V7 A1 1 0 0 1 5 6 H10" />
+      </svg>
+    </a>
+  </nav>
+</footer>

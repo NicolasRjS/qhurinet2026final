@@ -1,25 +1,25 @@
 <div class="flow-overlay">
-  <div class="dialogo" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-label="Entrega confirmada" (keydown.escape)="cerrar.emit()">
-    <div class="kicker">ENTREGA CONFIRMADA</div>
-    <div class="titulo">{{ titulo() }}</div>
-    <div class="subtitulo">{{ esGenerador ? '¿Cómo fue tu experiencia con ' + entrega.person + '?' : 'Entrega registrada con ' + entrega.person + '.' }}</div>
+  <div class="dialogo" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-labelledby="valorar-kicker valorar-titulo" (keydown.escape)="cerrar.emit()">
+    <h2 class="kicker" id="valorar-kicker">{{ 'valorar.kicker' | translate }}</h2>
+    <div class="titulo" id="valorar-titulo">{{ titulo() }}</div>
+    <div class="subtitulo">{{ (esGenerador ? 'valorar.pregunta' : 'valorar.registrada') | translate: { persona: entrega.person } }}</div>
     @if (esGenerador) {
       <form [formGroup]="form" (ngSubmit)="enviar()">
-        <div class="estrellas">
+        <div class="estrellas" role="group" [attr.aria-label]="'valorar.estrellasAria' | translate">
           @for (n of estrellas; track n) {
-            <button type="button" class="estrella" [class.marcada]="rating >= n" [attr.aria-label]="'Calificar con ' + n" (click)="setRating(n)">{{ n }}</button>
+            <button type="button" class="estrella" [class.marcada]="rating >= n" [attr.aria-label]="'valorar.calificarCon' | translate: { n: n }" [attr.aria-pressed]="rating === n" (click)="setRating(n)">{{ n }}</button>
           }
         </div>
-        <textarea aria-label="Comentario" placeholder="Comentario (opcional)" formControlName="comentario" maxlength="240" class="comentario"></textarea>
-        @if (error) { <div role="alert" class="error">{{ error }}</div> }
+        <textarea [attr.aria-label]="'valorar.comentario' | translate" [placeholder]="'valorar.comentarioPlaceholder' | translate" formControlName="comentario" maxlength="240" class="comentario"></textarea>
+        @if (error) { <div role="alert" id="valorar-error" class="error">{{ error }}</div> }
         <div class="botones">
-          <button type="submit" class="enviar" [disabled]="rating === 0">Enviar valoración</button>
-          <button type="button" class="despues" (click)="cerrar.emit()">Después</button>
+          <button type="submit" class="enviar" [disabled]="rating === 0 || enviando" [attr.aria-busy]="enviando">{{ 'valorar.enviar' | translate }}</button>
+          <button type="button" class="despues" (click)="cerrar.emit()">{{ 'valorar.despues' | translate }}</button>
         </div>
       </form>
     } @else {
-      <div class="registrada">Registramos la entrega. El generador podrá valorar tu servicio.</div>
-      <button type="button" class="enviar ancho" (click)="cerrar.emit()">Listo</button>
+      <div class="registrada">{{ 'valorar.registradaTexto' | translate }}</div>
+      <button type="button" class="enviar ancho" (click)="cerrar.emit()">{{ 'valorar.listo' | translate }}</button>
     }
   </div>
 </div>

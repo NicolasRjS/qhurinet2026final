@@ -8,10 +8,11 @@ import { TopbarComponent } from './topbar-component';
 describe('TopbarComponent', () => {
   let fixture: ComponentFixture<TopbarComponent>;
   let c: TopbarComponent;
+  let api: FakeApi;
 
   function setup(email: 'rec@qhurinet.pe' | 'gen@qhurinet.pe' = 'rec@qhurinet.pe', query: Record<string, string> = {}) {
     localStorage.clear();
-    TestBed.configureTestingModule({ imports: [TopbarComponent], providers: [...testProviders(new FakeApi()), routeWith(query)] });
+    TestBed.configureTestingModule({ imports: [TopbarComponent], providers: [...testProviders((api = new FakeApi())), routeWith(query)] });
     login(email);
     fixture = TestBed.createComponent(TopbarComponent);
     fixture.detectChanges();
@@ -51,5 +52,13 @@ describe('TopbarComponent', () => {
     input.value = 'Magdalena';
     input.dispatchEvent(new Event('input'));
     expect(TestBed.inject(BusquedaService).texto).toBe('Magdalena');
+  });
+
+  it('la insignia sale de GET /notifications/unread-count y baja al marcar todas', () => {
+    setup();
+    expect(api.log).toContain('GET /notifications/unread-count');
+    expect(c.sinLeer()).toBe(2);
+    c.marcarTodas();
+    expect(c.sinLeer()).toBe(0);
   });
 });

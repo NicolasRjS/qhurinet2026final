@@ -17,6 +17,7 @@ export class Delivery {
   person: string;
   personFg?: string;
   window: string;
+  /** Estado interno (Creada, Coordinada, En camino…). Se muestra traducido con ESTADO_CLAVE. */
   state: string;
   stateBg: string;
   stateFg: string;
@@ -41,10 +42,25 @@ export class DeliveryRow extends Delivery {
 
 export type DeliveryAction = 'reprogramar' | 'coordinar' | 'cancelar';
 
-// Franjas que acepta el backend (disponibilidad.franjas): valor enviado → etiqueta mostrada.
+// Franjas que acepta el backend (disponibilidad.franjas): valor enviado → clave de la etiqueta.
 export const TIME_SLOTS = ['manana', 'tarde', 'noche'];
-export const SLOT_LABELS: Record<string, string> = { manana: 'Mañana (8:00–12:00)', tarde: 'Tarde (12:00–18:00)', noche: 'Noche (18:00–21:00)' };
+export const SLOT_LABELS: Record<string, string> = { manana: 'franjas.manana', tarde: 'franjas.tarde', noche: 'franjas.noche' };
 export const SLOT_OPTIONS = TIME_SLOTS.map((v) => ({ value: v, label: SLOT_LABELS[v] }));
+/** Horas de inicio y fin de cada franja (para mostrarlas según el idioma). */
+export const SLOT_HOURS: Record<string, [number, number]> = { manana: [8, 12], tarde: [12, 18], noche: [18, 21] };
+
+/** Estado interno de la entrega → clave del diccionario. */
+export const ESTADO_CLAVE: Record<string, string> = {
+  Creada: 'estados.creada',
+  Coordinada: 'estados.coordinada',
+  'En camino': 'estados.enCamino',
+  Completado: 'estados.completado',
+  Reprogramado: 'estados.reprogramado',
+  Cancelado: 'estados.cancelado',
+  Esperando: 'estados.esperando',
+  Reclamado: 'estados.reclamado',
+};
+export const estadoClave = (state: string | null | undefined): string => ESTADO_CLAVE[state ?? ''] ?? String(state ?? '');
 
 /** Estados en los que el QR de entrega ya se puede validar. */
 export const SCANNABLE_STATES = ['Coordinada', 'En camino'];

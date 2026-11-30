@@ -39,6 +39,13 @@ describe('rutas de la app', () => {
     expect(router.url).toBe('/login');
   });
 
+  it('una ruta inexistente muestra la página 404 con enlace al inicio', async () => {
+    await ir('/no-existe');
+    expect(router.url).toBe('/no-existe');
+    expect(text()).toContain('Página no encontrada');
+    expect((harness.fixture.nativeElement as HTMLElement).querySelector('a.boton')?.getAttribute('href')).toBe('/login');
+  });
+
   it('/app sin sesión redirige a /login (guard)', async () => {
     await ir('/app');
     expect(router.url).toBe('/login');

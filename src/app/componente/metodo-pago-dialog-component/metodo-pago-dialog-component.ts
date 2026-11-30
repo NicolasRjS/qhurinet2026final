@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, Output } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { A11yModule } from '@angular/cdk/a11y';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { switchMap } from 'rxjs';
 import { PAY_KINDS } from '../../model/profile';
 import { MetodoPagoUsuarioDTO, PerfilUsuarioDTO } from '../../model/perfil-usuario';
@@ -12,7 +13,7 @@ import { errorMessage } from '../../core/http-error';
   selector: 'app-metodo-pago-dialog-component',
   // Angular 22 usa OnPush por defecto; Eager revisa el componente en cada ciclo, como en la referencia (Angular 20).
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ReactiveFormsModule, A11yModule],
+  imports: [ReactiveFormsModule, A11yModule, TranslatePipe],
   templateUrl: './metodo-pago-dialog-component.html',
   styleUrl: './metodo-pago-dialog-component.css',
 })
@@ -25,11 +26,14 @@ export class MetodoPagoDialogComponent {
 
   fb: FormBuilder = inject(FormBuilder);
   perfilService: PerfilService = inject(PerfilService);
+  translate: TranslateService = inject(TranslateService);
 
   readonly tipos = Object.keys(PAY_KINDS).map((k) => ({ key: k, label: PAY_KINDS[k].label }));
   tipo = 'yape';
   predeterminado = true;
   error = '';
+  /** Evita el doble envío mientras se guarda. */
+  guardando = false;
   form: FormGroup = this.fb.group({ dato: [''] });
 
   info() {
@@ -43,13 +47,14 @@ export class MetodoPagoDialogComponent {
   }
 
   guardar(): void {
+    if (this.guardando) return;
     const kind = this.info();
     const raw = String(this.form.value.dato ?? '').trim();
     const digits = raw.replace(/^\+?51/, '').replace(/\D/g, '');
-    if (kind.field && !raw) { this.error = 'Completa el campo ' + kind.field.toLowerCase() + '.'; return; }
-    if (this.tipo === 'tarjeta' && !/^\d{4}$/.test(raw)) { this.error = 'Ingresa los últimos 4 dígitos de la tarjeta.'; return; }
-    if (['yape', 'plin'].includes(this.tipo) && !/^\d{9}$/.test(digits)) { this.error = 'Ingresa un celular de 9 dígitos.'; return; }
-    if (this.tipo === 'transferencia' && !/^\d{20}$/.test(raw.replace(/\D/g, ''))) { this.error = 'El CCI debe tener 20 dígitos.'; return; }
+    if (kind.field && !raw) { this.error = this.translate.instant('metodoPago.errores.campo', { campo: String(this.translate.instant(kind.field)).toLowerCase() }); return; }
+    if (this.tipo === 'tarjeta' && !/^\d{4}$/.test(raw)) { this.error = this.translate.instant('metodoPago.errores.tarjeta'); return; }
+    if (['yape', 'plin'].includes(this.tipo) && !/^\d{9}$/.test(digits)) { this.error = this.translate.instant('metodoPago.errores.celular'); return; }
+    if (this.tipo === 'transferencia' && !/^\d{20}$/.test(raw.replace(/\D/g, ''))) { this.error = this.translate.instant('metodoPago.errores.cci'); return; }
     const dato = this.tipo === 'efectivo' ? null
       : ['yape', 'plin'].includes(this.tipo) ? digits
       : this.tipo === 'transferencia' ? raw.replace(/\D/g, '') : raw;
@@ -59,9 +64,16 @@ export class MetodoPagoDialogComponent {
       ...otros.map((m) => ({ id: m.id, tipo: m.tipo, dato: m.dato, predeterminado: esPredeterminado ? false : !!m.predeterminado })),
       { id: null, tipo: this.tipo, dato, predeterminado: esPredeterminado },
     ];
+    this.guardando = true;
     this.perfilService.savePaymentMethods(lista).pipe(switchMap(() => this.perfilService.me())).subscribe({
-      next: (p) => this.guardado.emit(p),
-      error: (e) => (this.error = errorMessage(e)),
+      next: (p) => {
+        this.guardando = false;
+        this.guardado.emit(p);
+      },
+      error: (e) => {
+        this.guardando = false;
+        this.error = errorMessage(e);
+      },
     });
   }
 }

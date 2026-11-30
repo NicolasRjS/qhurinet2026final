@@ -32,7 +32,8 @@ export class DocumentoService {
   actualizarLista(): void {
     this.list().subscribe({
       next: (data) => this.setList(data.map(toDocumento)),
-      error: (err) => console.error('Error actualizando documentos', err),
+      // Se conserva la lista anterior; el diálogo de subida muestra sus propios errores.
+      error: () => undefined,
     });
   }
 }

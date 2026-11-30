@@ -1,0 +1,96 @@
+<div class="flow-overlay">
+  <div class="flow-dialog dialogo" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-labelledby="editar-publicacion-titulo" (keydown.escape)="cerrar.emit()">
+    <div class="cabecera">
+      <div>
+        <div class="flow-heading">{{ 'editarPublicacion.kicker' | translate }}</div>
+        <h2 class="titulo" id="editar-publicacion-titulo">{{ entrega.kg }} · {{ entrega.material }}</h2>
+      </div>
+      <button type="button" class="flow-button" [attr.aria-label]="'comun.cerrarDialogo' | translate" (click)="cerrar.emit()">×</button>
+    </div>
+
+    @if (cargando) {
+      <div role="status" class="estado">{{ 'comun.cargando' | translate }}</div>
+    } @else if (errorCarga) {
+      <div role="alert" class="error">{{ errorCarga }}</div>
+    } @else if (publicacion) {
+      <!-- Foto del anuncio (se descarga con el token: GET /files/{id}) -->
+      <div class="foto-fila">
+        @if (publicacion.fotoUrl) {
+          @if (publicacion.fotoUrl | archivo | async; as src) {
+            <img [src]="src" [alt]="'publicar.fotoAlt' | translate" class="foto" />
+          } @else {
+            <div class="foto foto-vacia" role="status">{{ 'comun.cargando' | translate }}</div>
+          }
+        } @else {
+          <div class="foto foto-vacia">{{ 'editarPublicacion.sinFoto' | translate }}</div>
+        }
+        @if (editable()) {
+          <div class="foto-botones">
+            <label class="flow-button en-linea">{{ (publicacion.fotoUrl ? 'editarPerfil.cambiarFoto' : 'publicar.agregarFoto') | translate }}<input type="file" accept="image/*" (change)="onFoto($event)" class="oculto" [disabled]="subiendoFoto" [attr.aria-describedby]="errores['foto'] ? 'editar-publicacion-foto-error' : null" /></label>
+            @if (publicacion.fotoUrl) { <button type="button" class="flow-button flow-danger" [disabled]="subiendoFoto" (click)="quitarFoto()">{{ 'publicar.quitarFoto' | translate }}</button> }
+          </div>
+        }
+      </div>
+      @if (subiendoFoto) { <div role="status" class="estado">{{ 'comun.guardando' | translate }}</div> }
+      @if (errores['foto']) { <div role="alert" id="editar-publicacion-foto-error" class="error">{{ errores['foto'] | translate }}</div> }
+      @if (aviso) { <div role="status" class="aviso">{{ aviso | translate }}</div> }
+
+      @if (!editable()) {
+        <div role="note" class="nota">{{ 'editarPublicacion.soloLectura' | translate }}</div>
+        <dl class="datos">
+          <div><dt>{{ 'publicar.tipoMaterialAria' | translate }}</dt><dd>{{ material() }}</dd></div>
+          <div><dt>{{ 'publicar.cantidadSr' | translate }}</dt><dd>{{ cantidadTexto() }}</dd></div>
+          <div><dt>{{ 'publicar.fecha' | translate }}</dt><dd>{{ fechaTexto() }}</dd></div>
+          <div><dt>{{ 'publicar.direccion' | translate }}</dt><dd>{{ publicacion.direccion }} · {{ publicacion.distrito }}</dd></div>
+          <div><dt>{{ 'publicar.pagoAria' | translate }}</dt><dd>{{ pagoTexto() }}</dd></div>
+          @if (publicacion.descripcion) { <div><dt>{{ 'publicar.notaAria' | translate }}</dt><dd>{{ publicacion.descripcion }}</dd></div> }
+        </dl>
+        <div class="botones"><button type="button" class="flow-button" (click)="cerrar.emit()">{{ 'comun.cerrar' | translate }}</button></div>
+      } @else {
+        <form class="formulario-dialogo" [formGroup]="form" (ngSubmit)="guardar()" [attr.aria-busy]="guardando">
+          <div class="dos">
+            <div>
+              <label class="etiqueta" for="editar-publicacion-cantidad">{{ 'publicar.cantidadAria' | translate }}</label>
+              <input id="editar-publicacion-cantidad" class="flow-field" inputmode="decimal" formControlName="cantidad" (input)="limpiarError('cantidad')" maxlength="10" [attr.aria-invalid]="!!errores['cantidad']" [attr.aria-describedby]="errores['cantidad'] ? 'editar-publicacion-cantidad-error' : null" />
+              @if (errores['cantidad']) { <div role="alert" id="editar-publicacion-cantidad-error" class="error">{{ errores['cantidad'] | translate }}</div> }
+            </div>
+            <div>
+              <label class="etiqueta" for="editar-publicacion-fecha">{{ 'publicar.fecha' | translate }}</label>
+              <input id="editar-publicacion-fecha" class="flow-field" type="date" [min]="hoy" formControlName="fecha" (input)="limpiarError('fecha')" [attr.aria-invalid]="!!errores['fecha']" [attr.aria-describedby]="errores['fecha'] ? 'editar-publicacion-fecha-error' : null" />
+              @if (errores['fecha']) { <div role="alert" id="editar-publicacion-fecha-error" class="error">{{ errores['fecha'] | translate }}</div> }
+            </div>
+          </div>
+          <div class="dos">
+            <div>
+              <label class="etiqueta" for="editar-publicacion-franja">{{ 'publicar.franja' | translate }}</label>
+              <select id="editar-publicacion-franja" class="flow-field" formControlName="franja">
+                @for (f of franjas; track f.value) { <option [value]="f.value">{{ f.label | translate }}</option> }
+              </select>
+            </div>
+            <div>
+              <label class="etiqueta" for="editar-publicacion-distrito">{{ 'publicar.distrito' | translate }}</label>
+              <select id="editar-publicacion-distrito" class="flow-field" formControlName="distrito">
+                @for (d of distritos; track d) { <option [value]="d">{{ d }}</option> }
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="etiqueta" for="editar-publicacion-direccion">{{ 'publicar.direccion' | translate }}</label>
+            <input id="editar-publicacion-direccion" class="flow-field" autocomplete="street-address" formControlName="direccion" (input)="limpiarError('direccion')" maxlength="255" [attr.aria-invalid]="!!errores['direccion']" [attr.aria-describedby]="errores['direccion'] ? 'editar-publicacion-direccion-error' : null" />
+            @if (errores['direccion']) { <div role="alert" id="editar-publicacion-direccion-error" class="error">{{ errores['direccion'] | translate }}</div> }
+          </div>
+          <div>
+            <label class="etiqueta" for="editar-publicacion-nota">{{ 'publicar.notaAria' | translate }}</label>
+            <textarea id="editar-publicacion-nota" class="flow-field" formControlName="nota" rows="3" maxlength="200" (input)="limpiarError('nota')" [attr.aria-invalid]="!!errores['nota']" [attr.aria-describedby]="errores['nota'] ? 'editar-publicacion-nota-error' : null"></textarea>
+            @if (errores['nota']) { <div role="alert" id="editar-publicacion-nota-error" class="error">{{ errores['nota'] | translate }}</div> }
+          </div>
+          @if (errores['form']) { <div role="alert" class="error">{{ errores['form'] }}</div> }
+          <div class="botones">
+            <button type="submit" class="flow-button flow-primary" [disabled]="guardando" [attr.aria-busy]="guardando">{{ (guardando ? 'comun.guardando' : 'editarPerfil.guardar') | translate }}</button>
+            <button type="button" class="flow-button" (click)="cerrar.emit()">{{ 'comun.cancelar' | translate }}</button>
+          </div>
+        </form>
+      }
+    }
+  </div>
+</div>

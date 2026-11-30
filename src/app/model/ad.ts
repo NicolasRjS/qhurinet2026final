@@ -17,6 +17,12 @@ export class AdView extends Ad {
   y: number;
   publicationId: number;
   kgNum: number;
+  /** Distancia en km (para el filtro «Cerca de mí», sin depender del idioma). */
+  distKm: number;
+  /** true si el material está disponible hoy (filtro «Hoy»). */
+  today: boolean;
+  /** Momento de publicación (ms) para «Anuncios nuevos» del mapa. */
+  publicadoEn: number;
 }
 
 export class RouteLocation {
@@ -27,13 +33,6 @@ export class RouteLocation {
   y: number;
   kg: number;
   pickup?: string | null;
-}
-
-export class SavedRoute {
-  id: string;
-  name: string;
-  description: string;
-  stops: string[];
 }
 
 // Origen del trazo dibujado (esquina inferior izquierda del mapa). Los anuncios y puntos
@@ -56,8 +55,11 @@ export class ParadaRuta extends RouteLocation {
   number: number;
 }
 
-/** Ruta guardada con su resumen (paradas, distancia y minutos). */
-export class RutaGuardadaVista extends SavedRoute {
+/** Ruta guardada en el back (GET /routes) con su resumen ya formateado. */
+export class RutaGuardadaVista {
+  id: number;
+  name: string;
+  description: string;
   count: number;
   distance: string;
   minutes: number;

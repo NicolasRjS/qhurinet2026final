@@ -3,33 +3,33 @@
     <div class="tarjeta identidad">
       <div class="identidad-fila">
         @if (perfil.photo) {
-          <img [src]="perfil.photo" alt="Foto de perfil" class="avatar" />
+          <img [src]="perfil.photo | archivo | async" [alt]="'sidebar.foto' | translate" class="avatar" />
         } @else {
-          <div class="avatar avatar-inicial">{{ inicial() }}</div>
+          <div class="avatar avatar-inicial" aria-hidden="true">{{ inicial() }}</div>
         }
         <div>
-          <div class="nombre">{{ perfil.name }}</div>
+          <h2 class="nombre">{{ perfil.name }}</h2>
           <div class="rol">{{ lineaRol() }}</div>
           <div class="sello">{{ verificado() }}</div>
         </div>
       </div>
       @if (perfil.bio) { <div class="bio">{{ perfil.bio }}</div> }
       <div class="datos">
-        <div class="dato"><div class="gris">Correo</div><div>{{ perfil.email }}</div></div>
-        <div class="dato"><div class="gris">Teléfono</div><div class="mono">{{ perfil.phone }}</div></div>
-        <div class="dato"><div class="gris">Materiales</div><div class="derecha">{{ materiales() }}</div></div>
+        <div class="dato"><div class="gris">{{ 'perfil.correo' | translate }}</div><div>{{ perfil.email }}</div></div>
+        <div class="dato"><div class="gris">{{ 'perfil.telefono' | translate }}</div><div class="mono">{{ perfil.phone }}</div></div>
+        <div class="dato"><div class="gris">{{ 'perfil.materiales' | translate }}</div><div class="derecha">{{ materiales() }}</div></div>
         <div class="dato centrado">
-          <div class="gris">Visibilidad</div>
-          <button type="button" class="visibilidad" [class.oculta]="!disponible" (click)="toggleDisponible()" [attr.aria-pressed]="disponible" title="Cambiar visibilidad">{{ visibilidad() }}</button>
+          <div class="gris">{{ 'perfil.visibilidad' | translate }}</div>
+          <button type="button" class="visibilidad" [class.oculta]="!disponible" (click)="toggleDisponible()" [attr.aria-pressed]="disponible" aria-describedby="perfil-pista-visibilidad" [title]="'perfil.cambiarVisibilidad' | translate">{{ visibilidad() }}</button>
         </div>
       </div>
-      <div class="pista">{{ pistaVisibilidad() }}</div>
+      <div class="pista" id="perfil-pista-visibilidad" role="status">{{ pistaVisibilidad() }}</div>
       @if (error) { <div role="alert" class="error">{{ error }}</div> }
       <div class="botones">
-        <button type="button" class="flow-button editar" (click)="editarAbierto = true">Editar perfil</button>
-        <button type="button" class="flow-button documentos" (click)="documentosAbierto = true">Documentos</button>
+        <button type="button" class="flow-button editar" (click)="editarAbierto = true">{{ 'perfil.editar' | translate }}</button>
+        <button type="button" class="flow-button documentos" (click)="documentosAbierto = true">{{ 'perfil.documentos' | translate }}</button>
       </div>
-      <div class="salir"><button type="button" class="cerrar-sesion" (click)="logout()">Cerrar sesión</button></div>
+      <div class="salir"><button type="button" class="cerrar-sesion" (click)="logout()">{{ 'perfil.cerrarSesion' | translate }}</button></div>
     </div>
 
     <app-metodos-pago-component [metodos]="metodos" (usar)="usarMetodo($event)" (agregar)="pagoAbierto = true" />
@@ -40,12 +40,12 @@
 
     <div class="dos-columnas">
       <div class="tarjeta valoraciones">
-        <div class="subtitulo">Valoraciones recibidas</div>
+        <h2 class="subtitulo">{{ 'perfil.valoraciones' | translate }}</h2>
         <div class="rating-fila">
           <div class="rating">{{ rating() }}</div>
-          <div class="gris-pequeno">de {{ historial.length }} entregas</div>
+          <div class="gris-pequeno">{{ 'perfil.deEntregas' | translate: { n: historial.length } }}</div>
         </div>
-        <div class="nota">Tu valoración promedio se calcula con las calificaciones que te dejan en cada entrega completada.</div>
+        <div class="nota">{{ 'perfil.notaValoracion' | translate }}</div>
       </div>
 
       <app-verificacion-component [documentos]="documentos" (abrir)="documentosAbierto = true" />

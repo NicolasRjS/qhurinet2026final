@@ -1,5 +1,6 @@
+<a class="saltar" href="#contenido" (click)="saltar($event)">{{ 'a11y.saltar' | translate }}</a>
 <div class="auth-screen">
-  <aside class="auth-aside">
+  <aside class="auth-aside sobre-oscuro" [attr.aria-label]="'accesoLayout.asideAria' | translate">
     <div class="auth-brand">
       <app-logo-component />
       <div class="auth-brand-name">QhuriNet</div>
@@ -7,30 +8,34 @@
 
     <div class="auth-spacer"></div>
 
-    <div class="auth-kicker">RED DE RECICLAJE URBANO</div>
-    <div class="auth-tagline">
-      Conecta a quien genera residuos aprovechables con quien los recicla.
-    </div>
+    <div class="auth-kicker">{{ 'accesoLayout.kicker' | translate }}</div>
+    <div class="auth-tagline">{{ 'accesoLayout.lema' | translate }}</div>
 
     <div class="auth-bullets">
       <div class="auth-bullet">
         <div class="auth-bullet-dot"></div>
-        <div>Anuncia material o recórrelo en el mapa con rutas optimizadas.</div>
+        <div>{{ 'accesoLayout.punto1' | translate }}</div>
       </div>
       <div class="auth-bullet">
         <div class="auth-bullet-dot"></div>
-        <div>Coordina por chat y confirma cada entrega con un código QR.</div>
+        <div>{{ 'accesoLayout.punto2' | translate }}</div>
       </div>
       <div class="auth-bullet">
         <div class="auth-bullet-dot"></div>
-        <div>Perfiles verificados con documentos validados automáticamente.</div>
+        <div>{{ 'accesoLayout.punto3' | translate }}</div>
       </div>
     </div>
 
-    <div class="auth-footnote">QHURINET · LIMA, PERÚ</div>
+    <div class="auth-footnote">{{ 'accesoLayout.pie' | translate }}</div>
   </aside>
 
   <div class="auth-right">
-    <router-outlet />
+    <div class="auth-tools">
+      <app-selector-idioma-component />
+    </div>
+    <main id="contenido" tabindex="-1" class="auth-main">
+      <router-outlet />
+    </main>
+    <app-pie-component class="auth-pie" />
   </div>
 </div>

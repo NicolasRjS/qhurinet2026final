@@ -7,6 +7,11 @@ export class NotificacionDTO {
   fechaCreacion: string;
 }
 
+/** GET /notifications/unread-count. */
+export class NotificacionesNoLeidasDTO {
+  cantidad: number;
+}
+
 /** Notificación tal como se muestra en el panel de la cabecera. */
 export class Notificacion {
   id: string;

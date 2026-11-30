@@ -1,10 +1,12 @@
 <div class="pantalla">
   <div>
     @if (error) { <div role="alert" class="error">{{ error }}</div> }
+    @if (aviso) { <div role="status" class="aviso">{{ aviso | translate }}</div> }
+    @if (cargando) { <div role="status" class="cargando">{{ 'comun.cargando' | translate }}</div> }
     <app-tabla-entregas-component modo="anuncios" [filas]="filas" [pestana]="pestana" (accion)="onAccion($event)" />
   </div>
 
-  <app-resumen-mes-component kgLabel="kg entregados" countLabel="entregas" />
+  <app-resumen-mes-component kgLabel="resumenMes.kgEntregados" countLabel="resumenMes.entregas" />
 </div>
 
 @if (dialogo && entregaAccion) {
@@ -12,6 +14,9 @@
 }
 @if (entregaSeguimiento) {
   <app-seguimiento-dialog-component [entrega]="entregaSeguimiento" (cerrar)="entregaSeguimiento = null" />
+}
+@if (entregaEditar) {
+  <app-editar-publicacion-dialog-component [entrega]="entregaEditar" (guardado)="onEditado()" (cerrar)="entregaEditar = null" />
 }
 @if (entregaValorar) {
   <app-valorar-dialog-component [entrega]="entregaValorar" [esGenerador]="true" (cerrar)="entregaValorar = null" />

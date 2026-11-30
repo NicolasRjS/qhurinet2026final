@@ -8,6 +8,8 @@ import { BusquedaService } from '../../services/busqueda-service';
 import { EscanerDialogComponent } from '../escaner-dialog-component/escaner-dialog-component';
 import { GuardarRutaDialogComponent } from '../guardar-ruta-dialog-component/guardar-ruta-dialog-component';
 import { MapaComponent } from './mapa-component';
+import { HttpErrorResponse } from '@angular/common/http';
+import { of, throwError } from 'rxjs';
 
 // Mapa del reciclador contra el backend en memoria: reclamar, ruta, filtros, deep links y QR.
 describe('MapaComponent', () => {
@@ -111,22 +113,88 @@ describe('MapaComponent', () => {
     expect(c.pointPins.length).toBe(1);
   });
 
-  it('guardar, cargar y eliminar una ruta', () => {
-    setup();
+  const abrirGuardar = (): GuardarRutaDialogComponent => {
     c.guardarAbierto = true;
     fixture.detectChanges();
-    const dialogo = fixture.debugElement.query(By.directive(GuardarRutaDialogComponent)).componentInstance as GuardarRutaDialogComponent;
+    return fixture.debugElement.query(By.directive(GuardarRutaDialogComponent)).componentInstance as GuardarRutaDialogComponent;
+  };
+
+  it('guardar (POST /routes), listar (GET), reutilizar (GET /{id}) y eliminar (DELETE) una ruta contra el back', () => {
+    setup();
+    c.addToRoute('p1');
+    const dialogo = abrirGuardar();
     dialogo.confirmar();
-    expect(dialogo.error).toBe('Ingresa un nombre para la ruta.');
-    dialogo.form.setValue({ nombre: 'Sábado', descripcion: '' });
+    expect(dialogo.error).toBe('guardarRuta.errores.nombre');
+    dialogo.form.setValue({ nombre: 'Sábado', descripcion: 'Centro' });
     dialogo.confirmar();
-    expect(c.rutasGuardadas.length).toBe(1);
+    expect(api.log).toContain('POST /routes');
+    expect(api.rutas.length).toBe(1);
+    expect(api.rutas[0].paradas).toEqual([{ puntoReciclajeId: 1, orden: 1 }]);
+    expect(c.guardarAbierto).toBeFalse();
     expect(c.routeNotice).toBe('Ruta guardada: Sábado');
-    c.removeStop('a1');
+
+    c.openSaved();
+    expect(api.log).toContain('GET /routes');
+    expect(c.rutasGuardadas.map((r) => r.name)).toEqual(['Sábado']);
+    expect(c.rutasGuardadas[0].count).toBe(1);
+
+    c.removeStop('p1');
     c.loadSavedRoute(c.rutasGuardadas[0]);
-    expect(ruta.stops).toEqual(['a1', 'a2']);
+    expect(api.log).toContain('GET /routes/' + api.rutas[0].id);
+    expect(ruta.stops).toEqual(['p1']);
+    expect(c.routeNotice).toBe('Ruta cargada: Sábado');
+
+    c.openSaved();
+    const idGuardada = c.rutasGuardadas[0].id;
     c.removeSavedRoute(c.rutasGuardadas[0]);
+    expect(api.log).toContain('DELETE /routes/' + idGuardada);
+    expect(api.rutas.length).toBe(0);
     expect(c.rutasGuardadas.length).toBe(0);
+  });
+
+  it('una ruta solo con anuncios no se guarda: el back solo acepta puntos de reciclaje', () => {
+    setup();
+    const dialogo = abrirGuardar();
+    expect(dialogo.conAnuncios).toBeTrue();
+    dialogo.form.setValue({ nombre: 'Solo anuncios', descripcion: '' });
+    dialogo.confirmar();
+    expect(dialogo.error).toBe('guardarRuta.errores.sinPuntos');
+    expect(api.log).not.toContain('POST /routes');
+  });
+
+  it('si el back rechaza la ruta, el diálogo muestra el error y se puede reintentar', () => {
+    setup();
+    c.addToRoute('p1');
+    const dialogo = abrirGuardar();
+    spyOn(api, 'createRoute').and.callFake(() => throwError(() => new HttpErrorResponse({ status: 500 })));
+    dialogo.form.setValue({ nombre: 'Lunes', descripcion: '' });
+    dialogo.confirmar();
+    expect(dialogo.error).toContain('servidor');
+    expect(dialogo.guardando).toBeFalse();
+    expect(c.guardarAbierto).toBeTrue();
+  });
+
+  it('las rutas guardadas muestran el estado vacío', () => {
+    setup();
+    c.openSaved();
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('No tienes rutas guardadas');
+  });
+
+  it('abrir un punto pide su detalle actualizado (GET /recycling-points/{id})', () => {
+    setup();
+    api.points = () => of([{ id: 1, nombre: 'Punto Verde', tipo: 'acopio', direccion: 'Jr. Prueba 1', distrito: 'Lince', latitud: -12.08, longitud: -77.03, horarioAtencion: '9-17 renovado', calificacionPromedio: 4.2, materiales: [] }]);
+    c.openPoint('p1');
+    expect(api.log).toContain('GET /recycling-points/1');
+    expect(c.puntoDetalle?.hours).toBe('9-17 renovado');
+  });
+
+  it('«Anuncios nuevos» cuenta los publicados hace menos de 30 min y sin reclamar', () => {
+    setup();
+    api.pubs[2].fechaPublicacion = new Date().toISOString();
+    c.cargar();
+    expect(c.nuevosCantidad).toBe(1);
+    expect(c.nuevosDetalle).toBe('Vidrio');
   });
 
   it('el QR de la ruta confirma la entrega y retira la parada', () => {
@@ -147,7 +215,7 @@ describe('MapaComponent', () => {
     setup({ view: 'puntos', material: 'pet', near: '1' });
     expect(c.mapView).toBe('puntos');
     expect(c.mapMaterial).toBe('pet');
-    expect(c.filters['Cerca de mí']).toBeTrue();
+    expect(c.filters['cerca']).toBeTrue();
   });
 
   it('deep link de ruta vacía', () => {

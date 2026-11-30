@@ -1,0 +1,18 @@
+<div class="pagina">
+  <header class="cabecera">
+    <a routerLink="/" class="marca" [attr.aria-label]="'noEncontrada.marcaAria' | translate"><app-logo-component [size]="32" /><span aria-hidden="true">QhuriNet</span></a>
+    <app-selector-idioma-component />
+  </header>
+
+  <main id="contenido" tabindex="-1" class="contenido">
+    <div class="tarjeta">
+      <div class="codigo" aria-hidden="true">404</div>
+      <h1 class="titulo">{{ 'noEncontrada.titulo' | translate }}</h1>
+      <p class="texto">{{ 'noEncontrada.texto' | translate }}</p>
+      <p class="ruta"><span class="sr-only">{{ 'noEncontrada.rutaPedida' | translate }}: </span><code>{{ ruta }}</code></p>
+      <a [routerLink]="inicio()" class="flow-button flow-primary boton">{{ textoInicio() | translate }}</a>
+    </div>
+  </main>
+
+  <app-pie-component />
+</div>

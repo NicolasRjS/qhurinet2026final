@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
-import { Delivery, DeliveryRow } from '../../model/delivery';
+import { TranslatePipe } from '@ngx-translate/core';
+import { Delivery, DeliveryRow, estadoClave } from '../../model/delivery';
 import { DeliveryTab, stateTab } from '../../core/mappers';
 import { toRow } from '../../core/entregas';
 
 /** Acción pedida desde una fila de la tabla. */
 export class AccionFila {
-  tipo: 'chat' | 'valorar' | 'escanear' | 'coordinar' | 'iniciar' | 'seguir' | 'reprogramar' | 'cancelar' | 'prioridad';
+  tipo: 'chat' | 'ver' | 'valorar' | 'escanear' | 'coordinar' | 'iniciar' | 'seguir' | 'reprogramar' | 'cancelar' | 'prioridad';
   id: string;
 }
 
@@ -18,7 +19,7 @@ export class AccionFila {
   selector: 'app-tabla-entregas-component',
   // Angular 22 usa OnPush por defecto; Eager revisa el componente en cada ciclo, como en la referencia (Angular 20).
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [],
+  imports: [TranslatePipe],
   templateUrl: './tabla-entregas-component.html',
   styleUrl: './tabla-entregas-component.css',
 })
@@ -31,9 +32,35 @@ export class TablaEntregasComponent implements OnChanges {
   pestanas: { key: DeliveryTab; label: string; count: number }[] = [];
   visibles: DeliveryRow[] = [];
   menuFila: string | null = null;
+  readonly estadoClave = estadoClave;
 
   ngOnChanges(): void {
     this.actualizarVista();
+  }
+
+  idPestana(tab: DeliveryTab): string {
+    return 'pestana-' + this.modo + '-' + tab;
+  }
+  idPanel(): string {
+    return 'panel-' + this.modo;
+  }
+  /** Clave del nombre de la pestaña activa (para el nombre accesible de la tabla). */
+  etiquetaPestana(): string {
+    return 'tablaEntregas.pestanas.' + this.pestana;
+  }
+
+  /** Teclado del patrón ARIA tabs: ← → Inicio Fin cambian de pestaña y mueven el foco. */
+  teclaPestana(event: KeyboardEvent): void {
+    const claves: DeliveryTab[] = this.pestanas.map((t) => t.key);
+    const i = claves.indexOf(this.pestana);
+    const destino = event.key === 'ArrowRight' ? claves[(i + 1) % claves.length]
+      : event.key === 'ArrowLeft' ? claves[(i - 1 + claves.length) % claves.length]
+      : event.key === 'Home' ? claves[0]
+      : event.key === 'End' ? claves[claves.length - 1] : null;
+    if (!destino) return;
+    event.preventDefault();
+    this.cambiarPestana(destino);
+    setTimeout(() => document.getElementById(this.idPestana(destino))?.focus());
   }
 
   /** Cambia la pestaña (Activos / Completados / Cancelados) y cierra el menú abierto. */
@@ -53,17 +80,17 @@ export class TablaEntregasComponent implements OnChanges {
   }
 
   textoVacio(): string {
-    if (this.pestana === 'completados') return 'Aún no hay entregas completadas.';
-    if (this.pestana === 'cancelados') return 'No hay entregas canceladas.';
-    return 'No tienes entregas activas.';
+    if (this.pestana === 'completados') return 'tablaEntregas.vacio.completados';
+    if (this.pestana === 'cancelados') return 'tablaEntregas.vacio.cancelados';
+    return 'tablaEntregas.vacio.activos';
   }
 
   private actualizarVista(): void {
     const count = (t: DeliveryTab) => this.filas.filter((r) => stateTab(r.state) === t).length;
     this.pestanas = [
-      { key: 'activos', label: 'Activos', count: count('activos') },
-      { key: 'completados', label: 'Completados', count: count('completados') },
-      { key: 'cancelados', label: 'Cancelados', count: count('cancelados') },
+      { key: 'activos', label: 'tablaEntregas.pestanas.activos', count: count('activos') },
+      { key: 'completados', label: 'tablaEntregas.pestanas.completados', count: count('completados') },
+      { key: 'cancelados', label: 'tablaEntregas.pestanas.cancelados', count: count('cancelados') },
     ];
     this.visibles = this.filas.filter((r) => stateTab(r.state) === this.pestana).map(toRow);
   }

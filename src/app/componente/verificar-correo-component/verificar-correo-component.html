@@ -1,14 +1,14 @@
 <main class="tarjeta">
-  <h1 class="titulo">Confirmación de correo</h1>
+  <h1 class="titulo">{{ 'verificarCorreo.titulo' | translate }}</h1>
   @switch (estado) {
-    @case ('loading') { <p role="status">Confirmando tu cuenta…</p> }
+    @case ('loading') { <p role="status">{{ 'verificarCorreo.confirmando' | translate }}</p> }
     @case ('ok') {
-      <p role="status">¡Listo! Tu cuenta quedó activa.</p>
-      <a routerLink="/login" class="flow-button flow-primary boton">Iniciar sesión</a>
+      <p role="status">{{ 'verificarCorreo.listo' | translate }}</p>
+      <a routerLink="/login" class="flow-button flow-primary boton">{{ 'titulos.login' | translate }}</a>
     }
     @default {
       <p role="alert" class="error">{{ mensaje }}</p>
-      <a routerLink="/login">Volver al acceso</a>
+      <a routerLink="/login">{{ 'verificarCorreo.volver' | translate }}</a>
     }
   }
 </main>

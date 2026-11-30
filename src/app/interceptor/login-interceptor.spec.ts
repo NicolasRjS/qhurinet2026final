@@ -5,9 +5,11 @@ import { provideRouter, Router } from '@angular/router';
 import { environment } from '../../environments/environment';
 import { LoginService } from '../services/login-service';
 import { PerfilService } from '../services/perfil-service';
+import { IdiomaService } from '../services/idioma-service';
+import { translateProviders } from '../testing/test-config';
 import { loginInterceptor } from './login-interceptor';
 
-// El interceptor agrega el JWT a las llamadas a la API y cierra sesión ante un 401.
+// El interceptor agrega el JWT y el idioma a las llamadas a la API y cierra sesión ante un 401.
 describe('loginInterceptor', () => {
   let http: HttpTestingController;
   let loginService: LoginService;
@@ -17,7 +19,7 @@ describe('loginInterceptor', () => {
   beforeEach(() => {
     localStorage.clear();
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), provideHttpClient(withInterceptors([loginInterceptor])), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(withInterceptors([loginInterceptor])), provideHttpClientTesting(), ...translateProviders()],
     });
     http = TestBed.inject(HttpTestingController);
     loginService = TestBed.inject(LoginService);
@@ -74,6 +76,27 @@ describe('loginInterceptor', () => {
     loginService.login({ email: 'rec@qhurinet.pe', password: 'incorrecta1' }).subscribe({ error: (e) => (status = e.status) });
     http.expectOne(BASE + '/auth/login').flush({ message: 'Credenciales inválidas' }, { status: 401, statusText: 'Unauthorized' });
     expect(status).toBe(401);
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('las llamadas a la API llevan Accept-Language con el idioma activo', () => {
+    TestBed.inject(PerfilService).me().subscribe();
+    expect(http.expectOne(BASE + '/users/me').request.headers.get('Accept-Language')).toBe('es-419');
+    TestBed.inject(IdiomaService).cambiar('en-US');
+    TestBed.inject(PerfilService).me().subscribe();
+    const req = http.expectOne(BASE + '/users/me');
+    expect(req.request.headers.get('Accept-Language')).toBe('en-US');
+    req.flush({});
+  });
+
+  it('los diccionarios /i18n/ no llevan token ni cierran la sesión si fallan', () => {
+    login();
+    TestBed.inject(HttpClient).get('/i18n/en-US.json').subscribe({ error: () => undefined });
+    const req = http.expectOne('/i18n/en-US.json');
+    expect(req.request.headers.has('Authorization')).toBeFalse();
+    expect(req.request.headers.has('Accept-Language')).toBeFalse();
+    req.flush({}, { status: 401, statusText: 'Unauthorized' });
+    expect(loginService.isAuthenticated()).toBeTrue();
     expect(router.navigate).not.toHaveBeenCalled();
   });
 });

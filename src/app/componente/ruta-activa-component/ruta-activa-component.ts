@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ParadaRuta } from '../../model/ad';
 
 /** Panel «Ruta activa» del mapa: kilos, distancia, tiempo y paradas en orden. */
@@ -6,7 +7,7 @@ import { ParadaRuta } from '../../model/ad';
   selector: 'app-ruta-activa-component',
   // Angular 22 usa OnPush por defecto; Eager revisa el componente en cada ciclo, como en la referencia (Angular 20).
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [],
+  imports: [TranslatePipe],
   templateUrl: './ruta-activa-component.html',
   styleUrl: './ruta-activa-component.css',
 })

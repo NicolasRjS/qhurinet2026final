@@ -1,0 +1,770 @@
+{
+  "comun": {
+    "abrirChat": "Abrir chat",
+    "cerrar": "Cerrar",
+    "cerrarDialogo": "Cerrar diálogo",
+    "volver": "Volver",
+    "confirmar": "Confirmar",
+    "cancelar": "Cancelar",
+    "cargando": "Cargando…",
+    "minutos": "{{n}} min",
+    "si": "Sí",
+    "no": "No",
+    "guardando": "Guardando…"
+  },
+  "idioma": {
+    "etiqueta": "Idioma"
+  },
+  "titulos": {
+    "login": "Iniciar sesión",
+    "registro": "Crear cuenta",
+    "verificarCorreo": "Confirmar correo",
+    "mapa": "Mapa",
+    "recojos": "Recojos",
+    "publicar": "Publicar",
+    "publicaciones": "Anuncios",
+    "chats": "Chats",
+    "perfil": "Perfil",
+    "soporte": "Soporte",
+    "noEncontrada": "Página no encontrada"
+  },
+  "errores": {
+    "400": "Revisa los datos ingresados e inténtalo de nuevo.",
+    "401": "Tu sesión no es válida. Inicia sesión de nuevo.",
+    "403": "No tienes permiso para realizar esta acción.",
+    "404": "No se encontró el recurso solicitado.",
+    "409": "No se puede hacer esta operación en el estado actual. Actualiza la página e inténtalo de nuevo.",
+    "413": "El archivo es demasiado grande.",
+    "conexion": "No se pudo conectar con el servidor. Revisa tu conexión.",
+    "servidor": "El servidor tuvo un problema. Inténtalo de nuevo en unos minutos.",
+    "inesperado": "Ocurrió un error inesperado."
+  },
+  "cuentas": {
+    "ciudadano": {
+      "nombre": "Ciudadano",
+      "pista": "Recojo materiales en mi zona"
+    },
+    "bodega": {
+      "nombre": "Bodega o comercio",
+      "pista": "Genero residuos aprovechables"
+    }
+  },
+  "nav": {
+    "mapa": "MAPA",
+    "recojos": "RECOJOS",
+    "chats": "CHATS",
+    "publicar": "PUBLICAR",
+    "publicaciones": "ANUNCIOS",
+    "perfil": "PERFIL",
+    "soporte": "SOPORTE"
+  },
+  "cabecera": {
+    "mapa": {
+      "titulo": "Materiales disponibles",
+      "meta": "Anuncios y puntos de reciclaje · Lima"
+    },
+    "recojos": {
+      "titulo": "Mis recojos",
+      "meta": "Tus recolecciones del mes"
+    },
+    "chats": {
+      "titulo": "Mensajes",
+      "meta": "Conversaciones de tus entregas"
+    },
+    "publicar": {
+      "titulo": "Anunciar material",
+      "meta": "Publica en menos de un minuto"
+    },
+    "publicaciones": {
+      "titulo": "Mis publicaciones",
+      "meta": "Tus anuncios del mes"
+    },
+    "perfil": {
+      "titulo": "Mi perfil",
+      "meta": "Tus datos y tu verificación"
+    },
+    "soporte": {
+      "titulo": "Soporte",
+      "meta": "Respuesta promedio 12 min · llamada 24/7"
+    }
+  },
+  "acceso": {
+    "encabezadoLogin": "INICIAR SESIÓN",
+    "encabezadoRegistro": "CREAR CUENTA",
+    "tituloLogin": "Bienvenido de vuelta",
+    "tituloRegistro": "Crea tu cuenta",
+    "subtituloLogin": "Ingresa para ver tus recojos, anuncios y mensajes.",
+    "subtituloRegistro": "Conecta con recicladores y generadores de tu zona en menos de un minuto.",
+    "botonLogin": "Entrar",
+    "botonRegistro": "Crear cuenta",
+    "tipoCuenta": "TIPO DE CUENTA",
+    "tipoCuentaAria": "Tipo de cuenta",
+    "entraComoGenerador": "ENTRA COMO GENERADOR",
+    "entraComoReciclador": "ENTRA COMO RECICLADOR",
+    "campos": {
+      "nombre": "Nombre y apellidos",
+      "correo": "Correo electrónico",
+      "telefono": "Teléfono",
+      "contrasena": "Contraseña"
+    },
+    "placeholders": {
+      "nombre": "Ej. Marco Quispe Rojas",
+      "correo": "nombre@dominio.com",
+      "contrasena": "Mínimo 8 caracteres"
+    },
+    "continuaCon": "O CONTINÚA CON",
+    "proximamenteOauth": "Próximamente: requiere configurar el cliente OAuth",
+    "sinCuenta": "¿No tienes cuenta?",
+    "registrate": "Regístrate",
+    "conCuenta": "¿Ya tienes cuenta?",
+    "iniciaSesion": "Inicia sesión",
+    "errores": {
+      "nombre": "Escribe tu nombre y apellidos.",
+      "correo": "Ingresa un correo válido, como nombre@dominio.com.",
+      "telefono": "El teléfono debe tener 9 dígitos (formato peruano).",
+      "contrasenaRegistro": "La contraseña debe tener al menos 8 caracteres.",
+      "contrasenaLogin": "Ingresa tu contraseña (mínimo 8 caracteres).",
+      "cuenta": "Elige un tipo de cuenta para continuar.",
+      "credenciales": "Correo o contraseña incorrectos.",
+      "terminos": "Debes aceptar los Términos y Condiciones para crear tu cuenta."
+    },
+    "avisos": {
+      "sesionVencida": "Tu sesión venció. Inicia sesión de nuevo.",
+      "cuentaCreada": "Cuenta creada. Te enviamos un enlace para confirmar tu correo; después podrás iniciar sesión."
+    },
+    "terminosAcepto": "Acepto los"
+  },
+  "accesoLayout": {
+    "kicker": "RED DE RECICLAJE URBANO",
+    "lema": "Conecta a quien genera residuos aprovechables con quien los recicla.",
+    "punto1": "Anuncia material o recórrelo en el mapa con rutas optimizadas.",
+    "punto2": "Coordina por chat y confirma cada entrega con un código QR.",
+    "punto3": "Perfiles verificados con documentos validados automáticamente.",
+    "pie": "QHURINET · LIMA, PERÚ",
+    "asideAria": "Presentación de QhuriNet"
+  },
+  "topbar": {
+    "buscar": "Buscar",
+    "notificaciones": "Notificaciones",
+    "sinLeer": "{{n}} sin leer",
+    "metaMapa": "{{anuncios}} anuncios · {{puntos}} puntos de reciclaje · Lima",
+    "metaEntregas": "{{activos}} activos · {{completados}} completados",
+    "metaPerfil": {
+      "generadorVerificado": "Generador verificado",
+      "generadorSinVerificar": "Generador sin verificar",
+      "recicladorVerificado": "Reciclador verificado",
+      "recicladorSinVerificar": "Reciclador sin verificar"
+    },
+    "metaChats": "{{n}} conversaciones",
+    "estadoGenerador": "{{n}} ANUNCIOS ACTIVOS",
+    "estadoReciclador": "{{n}} RECOJOS ACTIVOS",
+    "buscarAria": "Buscar en la pantalla actual",
+    "notificacionesConteo": "Notificaciones, {{n}} sin leer"
+  },
+  "sidebar": {
+    "rolAria": "Tu rol en QhuriNet",
+    "modo": "MODO",
+    "modoReciclador": "REC",
+    "modoGenerador": "GEN",
+    "foto": "Foto de perfil",
+    "iniciales": "Iniciales del perfil"
+  },
+  "notificaciones": {
+    "titulo": "Notificaciones",
+    "sinLeer": "{{n}} SIN LEER",
+    "marcarTodas": "Marcar todas",
+    "cerrar": "Cerrar notificaciones",
+    "marcarLeida": "Marcar como leída",
+    "tituloGenerico": "Notificación",
+    "noLeida": "No leída"
+  },
+  "mapa": {
+    "optimizar": "Optimizar ruta",
+    "guardar": "Guardar ruta",
+    "rutasGuardadas": "Rutas guardadas",
+    "pines": "Pines del mapa",
+    "trazo": "Trazo de la ruta activa",
+    "tu": "TÚ",
+    "nuevos": {
+      "kicker": "ANUNCIOS NUEVOS",
+      "titulo": "Publicados en los últimos 30 min",
+      "sinReclamar": "sin reclamar",
+      "ninguno": "Sin anuncios nuevos por ahora"
+    },
+    "leyenda": "Tipos visibles en el mapa",
+    "leyendaAnuncio": "Anuncio de material · kg",
+    "pinAnuncio": "{{kg}} de {{material}} · {{lugar}}",
+    "pinPunto": "{{tipo}}: {{nombre}}",
+    "reclamar": "Reclamar",
+    "reclamado": "Reclamado",
+    "resultadoPuntos": "{{n}} puntos encontrados",
+    "resultadoAnuncios": "{{n}} anuncios encontrados",
+    "vacioPuntos": "No encontramos puntos de reciclaje.",
+    "vacioAnuncios": "No encontramos anuncios.",
+    "vistas": {
+      "anuncios": "Anuncios",
+      "puntos": "Puntos"
+    },
+    "filtros": {
+      "cerca": "Cerca de mí",
+      "pesado": "+20 kg",
+      "hoy": "Hoy"
+    },
+    "todos": "Todos",
+    "paradas": "{{n}} paradas",
+    "resumenRuta": "{{paradas}} · {{distancia}} · {{minutos}} min",
+    "avisos": {
+      "sinParadas": "Agrega paradas para optimizar la ruta.",
+      "soloAnuncios": "Solo hay anuncios en la ruta: el servidor optimiza puntos de reciclaje; se mantiene su orden.",
+      "optimizada": "Ruta optimizada con OSRM: {{distancia}} · {{minutos}} min.",
+      "anunciosAlFinal": "Los anuncios van al final.",
+      "noOptimizada": "No se pudo optimizar: el servicio de rutas no responde.",
+      "guardada": "Ruta guardada: {{nombre}}",
+      "cargada": "Ruta cargada: {{nombre}}",
+      "eliminada": "Ruta eliminada: {{nombre}}",
+      "cargadaIncompleta": "Ruta cargada: {{nombre}}. {{n}} parada(s) ya no están en el mapa."
+    },
+    "herramientas": "Herramientas de la ruta",
+    "paradaN": "parada {{n}}"
+  },
+  "mapaLista": {
+    "vista": "Vista de la lista",
+    "filtros": "FILTROS",
+    "tipoPunto": "TIPO DE PUNTO",
+    "pruebaOtro": "Prueba otro nombre o dirección, o ajusta los filtros.",
+    "limpiar": "Limpiar filtros",
+    "tituloAnuncios": "Anuncios disponibles",
+    "tituloPuntos": "Puntos de reciclaje"
+  },
+  "rutaActiva": {
+    "kicker": "RUTA ACTIVA",
+    "vacia": "Tu ruta no tiene paradas. Agrega un punto o reclama un anuncio.",
+    "quitar": "Quitar parada {{nombre}}",
+    "escanear": "Escanear QR"
+  },
+  "puntoDetalle": {
+    "aria": "Detalle del punto de reciclaje",
+    "kicker": "PUNTO DE RECICLAJE",
+    "cerrar": "Cerrar detalle del punto",
+    "direccion": "Dirección",
+    "horario": "Horario de atención",
+    "calificacion": "Calificación promedio",
+    "materiales": "MATERIALES ACEPTADOS",
+    "agregado": "Agregado a ruta",
+    "agregar": "Agregar a ruta",
+    "pistaAgregado": "Este punto ya está incluido como parada en tu ruta activa.",
+    "pistaAgregar": "Punto fijo · no requiere reclamar un anuncio."
+  },
+  "rutasGuardadas": {
+    "titulo": "Rutas guardadas",
+    "kicker": "RUTAS GUARDADAS",
+    "cerrar": "Cerrar rutas guardadas",
+    "vacio": "No tienes rutas guardadas. Prepara una ruta y pulsa Guardar ruta.",
+    "meta": "{{n}} paradas · {{distancia}} · {{minutos}} min",
+    "cargar": "Cargar ruta",
+    "eliminar": "Eliminar",
+    "cargando": "Cargando rutas guardadas…",
+    "confirmar": "¿Eliminar esta ruta?",
+    "confirmarAria": "Confirmar eliminación de {{nombre}}",
+    "siEliminar": "Sí, eliminar",
+    "cargarAria": "Cargar ruta {{nombre}}",
+    "eliminarAria": "Eliminar ruta {{nombre}}"
+  },
+  "guardarRuta": {
+    "titulo": "Guardar ruta",
+    "nombre": "Nombre de la ruta",
+    "placeholder": "Ej. Recojos del sábado",
+    "descripcion": "Descripción (opcional)",
+    "confirmar": "Confirmar guardado",
+    "errores": {
+      "nombre": "Ingresa un nombre para la ruta.",
+      "sinParadas": "Agrega al menos una parada antes de guardar.",
+      "sinPuntos": "Agrega al menos un punto de reciclaje: las rutas guardadas solo incluyen puntos."
+    },
+    "notaAnuncios": "Solo se guardan los puntos de reciclaje de la ruta; los anuncios reclamados no se guardan."
+  },
+  "escaner": {
+    "aria": "Confirmar entrega",
+    "kicker": "CONFIRMAR ENTREGA",
+    "texto": "Pide al generador el código de entrega (lo ve en su chat de esta recolección) e ingrésalo. Al confirmar se registra la entrega.",
+    "codigo": "Código de entrega",
+    "cerrada": "Esta entrega ya está {{estado}}.",
+    "confirmar": "Confirmar entrega",
+    "errores": {
+      "vacio": "Ingresa el código de entrega que te muestra el generador.",
+      "noCorresponde": "El código no corresponde a esta entrega. Revisa el código que muestra el generador."
+    }
+  },
+  "valorar": {
+    "kicker": "ENTREGA CONFIRMADA",
+    "titulo": "{{kg}} de {{material}} recuperados",
+    "pregunta": "¿Cómo fue tu experiencia con {{persona}}?",
+    "registrada": "Entrega registrada con {{persona}}.",
+    "calificarCon": "Calificar con {{n}}",
+    "comentario": "Comentario",
+    "comentarioPlaceholder": "Comentario (opcional)",
+    "enviar": "Enviar valoración",
+    "despues": "Después",
+    "registradaTexto": "Registramos la entrega. El generador podrá valorar tu servicio.",
+    "listo": "Listo",
+    "estrellasAria": "Calificación de 1 a 5"
+  },
+  "tablaEntregas": {
+    "pestanasAria": "Estado de las entregas",
+    "pestanas": {
+      "activos": "Activos",
+      "completados": "Completados",
+      "cancelados": "Cancelados"
+    },
+    "cols": {
+      "cantidad": "CANT.",
+      "materialLugar": "MATERIAL / LUGAR",
+      "materialPublicado": "MATERIAL / PUBLICADO",
+      "contraparte": "CONTRAPARTE",
+      "reciclador": "RECICLADOR",
+      "ventana": "VENTANA",
+      "estado": "ESTADO",
+      "acciones": "Acciones"
+    },
+    "vacio": {
+      "activos": "No tienes entregas activas.",
+      "completados": "Aún no hay entregas completadas.",
+      "cancelados": "No hay entregas canceladas."
+    },
+    "prioritaria": "Prioritaria",
+    "valorar": "Valorar",
+    "valorarAria": "Valorar al reciclador",
+    "escanear": "Escanear QR de entrega",
+    "verAnuncio": "Ver anuncio",
+    "accionesDe": "Acciones de {{material}} · {{kg}}",
+    "coordinar": "Coordinar recolección",
+    "coordinarNota": "Acuerda el día y la franja con el generador para confirmarla.",
+    "iniciar": "Iniciar recorrido",
+    "iniciarNota": "Al iniciar quedarás «En camino»: se habilitan el QR y el seguimiento.",
+    "seguir": "Seguir recolector",
+    "motivo": "Motivo de cancelación: {{motivo}}",
+    "reprogramar": "Reprogramar",
+    "cancelar": "Cancelar recolección",
+    "cerrada": "Esta recolección ya está cerrada.",
+    "quitarPrioridad": "Quitar prioridad",
+    "marcarPrioridad": "Marcar como prioritaria",
+    "tablaAria": "Entregas: {{pestana}}",
+    "verAnuncioDe": "Ver anuncio de {{material}} · {{kg}}"
+  },
+  "estados": {
+    "creada": "Creada",
+    "coordinada": "Coordinada",
+    "enCamino": "En camino",
+    "completado": "Completado",
+    "reprogramado": "Reprogramado",
+    "cancelado": "Cancelado",
+    "esperando": "Esperando",
+    "reclamado": "Reclamado"
+  },
+  "accion": {
+    "titulos": {
+      "cancelar": "Cancelar recolección",
+      "coordinar": "Coordinar recolección",
+      "reprogramar": "Reprogramar recolección"
+    },
+    "ventanaActual": "Ventana actual: {{ventana}}",
+    "fechaAcordada": "Fecha acordada",
+    "nuevaFecha": "Nueva fecha",
+    "franja": "Franja horaria",
+    "confirmarCancelar": "¿Confirmas que deseas cancelar esta recolección? El motivo quedará visible en la fila.",
+    "motivo": "Motivo de cancelación",
+    "motivoPlaceholder": "Indica por qué necesitas cancelarla",
+    "cerrada": "Esta recolección ya está cerrada y no admite cambios de fecha ni cancelación.",
+    "errores": {
+      "fecha": "Elige una fecha válida desde hoy.",
+      "franja": "Elige una franja horaria.",
+      "motivo": "Indica el motivo de la cancelación."
+    }
+  },
+  "franjas": {
+    "manana": "Mañana (8:00–12:00)",
+    "tarde": "Tarde (12:00–18:00)",
+    "noche": "Noche (18:00–21:00)"
+  },
+  "resumenMes": {
+    "titulo": "RESUMEN DEL MES",
+    "kgRecuperados": "kg recuperados",
+    "recojos": "recojos",
+    "kgEntregados": "kg entregados",
+    "entregas": "entregas",
+    "valoracion": "valoración",
+    "cumplimiento": "cumplimiento",
+    "cargando": "Cargando resumen…",
+    "materiales": "MATERIALES DEL MES",
+    "sinDatos": "Aún no hay recolecciones este mes."
+  },
+  "seguimiento": {
+    "aria": "Seguimiento del recolector",
+    "kicker": "SEGUIMIENTO DEL RECOLECTOR",
+    "cerrar": "Cerrar seguimiento",
+    "destino": "Destino: {{direccion}}",
+    "llegada": "Llegada estimada",
+    "tuDireccion": "Tu dirección",
+    "posicion": "Posición del recolector",
+    "cargando": "Buscando la ubicación del recolector…",
+    "sinUbicacion": "Esperando la ubicación del recolector: la verás en cuanto la comparta.",
+    "sinActualizar": "No se pudo actualizar la ubicación. Reintentamos en unos segundos.",
+    "enCaminoHora": "En camino · ubicación de las {{hora}}",
+    "nota": "La posición se actualiza cada 15 segundos mientras el recolector está en camino."
+  },
+  "publicar": {
+    "titulo": "Anunciar material",
+    "subtitulo": "Los recicladores cerca de ti verán el anuncio en el mapa al publicarlo.",
+    "tipoMaterial": "TIPO DE MATERIAL",
+    "tipoMaterialAria": "Tipo de material",
+    "cantidad": "CANTIDAD APROXIMADA",
+    "cantidadSr": "Cantidad",
+    "cantidadAria": "Cantidad aproximada en kilos",
+    "disponibilidad": "DISPONIBILIDAD",
+    "fecha": "Fecha de recojo",
+    "fechaPlaceholder": "Elige una fecha",
+    "franja": "Franja horaria",
+    "direccion": "Dirección de recojo",
+    "distrito": "Distrito",
+    "pago": "PAGO (OPCIONAL)",
+    "pagoAria": "Pago",
+    "monto": "Monto",
+    "montoAria": "Monto del pago",
+    "nota": "NOTA PARA EL RECICLADOR (OPCIONAL)",
+    "notaAria": "Nota para el reciclador",
+    "notaPlaceholder": "Ej. las cajas están en la puerta lateral, toca el timbre 2.",
+    "sugerencia": {
+      "titulo": "Sugerencia del sistema: Por {{fuente}}, parece {{material}}.",
+      "confianza": "CONFIANZA {{n}}% · CLASIFICADO CON IA (GEMINI)",
+      "aceptar": "Aceptar",
+      "rechazar": "Rechazar",
+      "foto": "la foto",
+      "nota": "la nota"
+    },
+    "foto": "FOTO (OPCIONAL)",
+    "agregarFoto": "Agregar foto del material",
+    "agregar": "Agregar",
+    "fotoAlt": "Foto del material",
+    "quitarFoto": "Quitar foto",
+    "publicar": "Publicar anuncio",
+    "guardarBorrador": "Guardar borrador",
+    "seleccionaMaterial": "Selecciona material",
+    "sinHorario": "SIN HORARIO",
+    "pistaVisible": "Visible para los recicladores de tu zona",
+    "pistaElige": "Elige un material",
+    "errores": {
+      "cantidad": "Ingresa la cantidad aproximada en kilos.",
+      "cantidadPositiva": "La cantidad debe ser mayor que cero.",
+      "material": "Elige un tipo de material.",
+      "materialNoDisponible": "Ese material aún no está disponible en el servidor.",
+      "fecha": "Elige una fecha válida desde hoy.",
+      "direccion": "Indica la dirección de recojo.",
+      "monto": "Indica el monto del pago.",
+      "nota": "Error: la observación excede el límite de {{n}} caracteres."
+    },
+    "borradorGuardado": "Borrador guardado.",
+    "borradorError": "No se pudo guardar el borrador.",
+    "rapidasAria": "Cantidades rápidas",
+    "abrirCalendario": "Abrir calendario",
+    "caracteres": "Caracteres usados",
+    "publicando": "Publicando…",
+    "fotoNoSubida": "El anuncio se publicó, pero la foto no se pudo subir. Puedes agregarla desde «Ver anuncio»."
+  },
+  "vistaPrevia": {
+    "ubicacion": "TU UBICACIÓN",
+    "ajustar": "Ajustar punto",
+    "direccion": "DIRECCIÓN",
+    "escribeDireccion": "Escribe tu dirección de recojo",
+    "titulo": "VISTA PREVIA DEL ANUNCIO"
+  },
+  "chats": {
+    "verAnuncio": "Ver anuncio",
+    "escribe": "Escribe un mensaje",
+    "enviar": "Enviar",
+    "mensajesAria": "Mensajes de la conversación",
+    "tu": "Tú",
+    "contraparte": "Contraparte",
+    "sinConversacion": "Sin conversación seleccionada"
+  },
+  "listaChats": {
+    "vacio": "Aún no tienes conversaciones. Se crean cuando un reciclador reclama un anuncio."
+  },
+  "panelEntrega": {
+    "kicker": "ENTREGA EN CURSO",
+    "dictalo": "Díctaselo al reciclador solo cuando recoja el material.",
+    "mostrarCodigo": "Mostrar código",
+    "confirmacionQr": "Confirmación por QR",
+    "teDicta": "El generador te dicta su código al momento del recojo.",
+    "ingresarCodigo": "Ingresar código de entrega",
+    "contraparte": "CONTRAPARTE",
+    "valoracion": "Valoración",
+    "entregas": "Entregas",
+    "verificado": "Verificado",
+    "reportar": "Reportar un problema",
+    "sinValoraciones": "Sin valoraciones"
+  },
+  "perfil": {
+    "correo": "Correo",
+    "telefono": "Teléfono",
+    "materiales": "Materiales",
+    "visibilidad": "Visibilidad",
+    "cambiarVisibilidad": "Cambiar visibilidad",
+    "editar": "Editar perfil",
+    "documentos": "Documentos",
+    "cerrarSesion": "Cerrar sesión",
+    "valoraciones": "Valoraciones recibidas",
+    "deEntregas": "de {{n}} entregas",
+    "notaValoracion": "Tu valoración promedio se calcula con las calificaciones que te dejan en cada entrega completada.",
+    "tipoPublicacion": "Publicación",
+    "tipoRecojo": "Recojo",
+    "lineaGenerador": "Generador · Lima",
+    "lineaReciclador": "Reciclador · Lima",
+    "verificado": "Verificado",
+    "sinVerificar": "Sin verificar",
+    "sinMateriales": "Sin materiales",
+    "activa": "Activa",
+    "oculta": "Oculta",
+    "pistaActivaGenerador": "Tus anuncios aparecen en el mapa de los recicladores.",
+    "pistaActivaReciclador": "Apareces como reciclador disponible en el mapa.",
+    "pistaOcultaGenerador": "Tus anuncios quedan ocultos: nadie nuevo puede reclamarlos.",
+    "pistaOcultaReciclador": "Estás oculto en el mapa: no recibirás anuncios nuevos."
+  },
+  "metodosPago": {
+    "titulo": "Métodos de pago",
+    "predeterminado": "Predeterminado",
+    "usar": "Usar",
+    "agregar": "Agregar método",
+    "usarAria": "Usar {{metodo}} como predeterminado"
+  },
+  "metodoPago": {
+    "titulo": "Agregar método de pago",
+    "medio": "MEDIO",
+    "medioAria": "Medio de pago",
+    "efectivoTexto": "El pago en efectivo se acuerda en el chat y se entrega al momento del recojo.",
+    "predeterminado": "Usar como método predeterminado",
+    "guardar": "Guardar método",
+    "errores": {
+      "campo": "Completa el campo {{campo}}.",
+      "tarjeta": "Ingresa los últimos 4 dígitos de la tarjeta.",
+      "celular": "Ingresa un celular de 9 dígitos.",
+      "cci": "El CCI debe tener 20 dígitos."
+    }
+  },
+  "pagos": {
+    "tipos": {
+      "yape": "Yape",
+      "plin": "Plin",
+      "tarjeta": "Tarjeta",
+      "transferencia": "Transferencia",
+      "efectivo": "Efectivo"
+    },
+    "sellos": {
+      "yape": "YAPE",
+      "plin": "PLIN",
+      "tarjeta": "VISA",
+      "transferencia": "CCI",
+      "efectivo": "EFEC."
+    },
+    "campos": {
+      "celular": "Número de celular",
+      "tarjeta": "Últimos 4 dígitos",
+      "cci": "CCI o número de cuenta"
+    },
+    "opciones": {
+      "sinPago": "Sin pago",
+      "yape": "Yape",
+      "efectivo": "Efectivo"
+    },
+    "enMano": "Pago en mano al entregar"
+  },
+  "editarPerfil": {
+    "vistaPrevia": "Vista previa de la foto",
+    "cambiarFoto": "Cambiar foto",
+    "nombre": "Nombre",
+    "descripcion": "Descripción",
+    "descripcionPlaceholder": "Cuenta qué recoges, en qué zona y en qué horarios.",
+    "materiales": "Materiales que manejas",
+    "guardar": "Guardar cambios",
+    "errores": {
+      "nombre": "El nombre no puede quedar vacío.",
+      "telefono": "Ingresa un teléfono de 9 dígitos.",
+      "materiales": "Elige al menos un material."
+    }
+  },
+  "documentos": {
+    "aria": "Documentos de verificación",
+    "kicker": "VERIFICACIÓN",
+    "titulo": "Mis documentos",
+    "cols": {
+      "tipo": "TIPO",
+      "documento": "DOCUMENTO",
+      "estado": "ESTADO",
+      "fecha": "FECHA"
+    },
+    "estados": {
+      "aprobado": "Aprobado",
+      "pendiente": "Pendiente",
+      "rechazado": "Rechazado"
+    },
+    "subirTitulo": "Subir un documento",
+    "tipoAria": "Tipo de documento",
+    "tipos": {
+      "dni": "DNI",
+      "ruc": "RUC",
+      "otro": "Otro"
+    },
+    "seleccionar": "Seleccionar archivo",
+    "pista": "PDF o imagen · se valida automáticamente",
+    "subir": "Subir documento",
+    "nombres": {
+      "dni": "Documento de identidad",
+      "ruc": "RUC del negocio",
+      "otro": "Otro documento",
+      "generico": "Documento"
+    },
+    "errores": {
+      "archivo": "Selecciona un archivo (PDF o imagen) antes de subirlo."
+    }
+  },
+  "historial": {
+    "titulo": "Historial de actividad",
+    "pdf": "Imprimir o guardar como PDF",
+    "csv": "Descargar historial en CSV",
+    "cols": {
+      "tipo": "TIPO",
+      "material": "MATERIAL",
+      "contraparte": "CONTRAPARTE",
+      "fecha": "FECHA",
+      "valoracion": "VALORACIÓN"
+    },
+    "paginador": "Página del historial",
+    "caption": "Historial de actividad: tipo, material, contraparte, fecha y valoración"
+  },
+  "paginador": {
+    "porPagina": "Elementos por página",
+    "siguiente": "Página siguiente",
+    "anterior": "Página anterior",
+    "primera": "Primera página",
+    "ultima": "Última página",
+    "rango": "{{desde}} – {{hasta}} de {{total}}",
+    "rangoVacio": "0 de {{total}}"
+  },
+  "verificacion": {
+    "titulo": "Verificación",
+    "texto": "{{n}} documentos aprobados. La validación es automática y te da prioridad en anuncios nuevos.",
+    "ver": "Ver y subir documentos"
+  },
+  "soporte": {
+    "faq": "Preguntas frecuentes",
+    "extrema": "SITUACIÓN EXTREMA",
+    "llamadaTitulo": "Habla por teléfono con el equipo administrativo",
+    "llamadaTexto": "Para riesgos de seguridad, incumplimientos graves o suplantación de identidad.",
+    "llamar": "Llamar ahora",
+    "disponible": "DISPONIBLE 24/7",
+    "sinFaqs": "Aún no hay preguntas frecuentes.",
+    "sinContacto": "No pudimos cargar el teléfono de soporte. Reporta tu caso aquí abajo."
+  },
+  "reportarCaso": {
+    "titulo": "Reportar un caso",
+    "categoriaAria": "Categoría del caso",
+    "texto": "Cuéntanos qué pasó",
+    "adjuntar": "Adjuntar evidencia",
+    "quitar": "Quitar evidencia",
+    "opcional": "Imagen opcional",
+    "enviar": "Enviar reporte",
+    "errores": {
+      "texto": "Cuéntanos qué pasó antes de enviar el reporte."
+    },
+    "creado": "Ticket #{{id}} creado. Te responderemos pronto."
+  },
+  "misTickets": {
+    "titulo": "Mis tickets",
+    "estados": {
+      "abierto": "Abierto",
+      "cerrado": "Cerrado"
+    },
+    "evidencia": "evidencia: {{nombre}}",
+    "adjunta": "adjunta"
+  },
+  "tickets": {
+    "categorias": {
+      "problemaRecolector": "Problema con el recolector",
+      "problemaGenerador": "Problema con el generador",
+      "materialNoCoincide": "Material distinto",
+      "errorPlataforma": "Error en la app",
+      "otro": "Otro"
+    }
+  },
+  "verificarCorreo": {
+    "titulo": "Confirmación de correo",
+    "confirmando": "Confirmando tu cuenta…",
+    "listo": "¡Listo! Tu cuenta quedó activa.",
+    "volver": "Volver al acceso",
+    "sinToken": "El enlace no incluye el token de confirmación."
+  },
+  "materiales": {
+    "carton": "Cartón",
+    "papel": "Papel",
+    "pet": "PET",
+    "vidrio": "Vidrio",
+    "metal": "Metal",
+    "electronicos": "Electrónicos",
+    "organico": "Orgánico",
+    "plastico": "Plástico"
+  },
+  "puntos": {
+    "tipos": {
+      "acopio": "Centro de acopio",
+      "bodega": "Comercio o bodega",
+      "reciclador": "Reciclador",
+      "municipal": "Punto municipal"
+    }
+  },
+  "formato": {
+    "hoy": "HOY",
+    "manana": "MAÑ",
+    "ayer": "AYER",
+    "haceDias": "HACE {{n}} D",
+    "porCoordinar": "Por coordinar"
+  },
+  "mapeo": {
+    "publicado": "Publicado {{tiempo}}",
+    "sinReclamar": "Sin reclamar",
+    "eta": "~{{min}} min"
+  },
+  "a11y": {
+    "saltar": "Saltar al contenido",
+    "navPrincipal": "Navegación principal"
+  },
+  "pie": {
+    "navAria": "Enlaces legales",
+    "terminos": "Términos y condiciones",
+    "pestanaNueva": "se abre en una pestaña nueva"
+  },
+  "noEncontrada": {
+    "titulo": "Página no encontrada",
+    "texto": "La dirección que abriste no existe o ya no está disponible.",
+    "rutaPedida": "Dirección pedida",
+    "irConsola": "Volver a la consola",
+    "irLogin": "Ir a iniciar sesión",
+    "marcaAria": "QhuriNet, ir al inicio"
+  },
+  "recojos": {
+    "ubicacion": {
+      "compartiendo": "Compartiendo tu ubicación con el generador mientras estás en camino.",
+      "sin-permiso": "Activa el permiso de ubicación del navegador para que el generador pueda seguir tu recorrido.",
+      "no-disponible": "Tu navegador no puede obtener la ubicación ahora; el generador no verá tu recorrido."
+    }
+  },
+  "editarPublicacion": {
+    "kicker": "ANUNCIO",
+    "sinFoto": "Sin foto",
+    "soloLectura": "Este anuncio ya fue reclamado, recolectado o cancelado: solo se puede ver.",
+    "fotoActualizada": "Foto actualizada.",
+    "fotoQuitada": "Foto quitada.",
+    "errores": {
+      "nota": "La nota no puede superar los 200 caracteres.",
+      "foto": "Elige una imagen (JPG, PNG o WebP)."
+    }
+  }
+}

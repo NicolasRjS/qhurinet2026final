@@ -2,7 +2,8 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { catchError, forkJoin, map, Observable, of, Subject, switchMap } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { CrearPublicacionDTO, MiPublicacionDTO, PublicacionDTO } from '../model/publicacion';
+import { CrearPublicacionDTO, EditarPublicacionDTO, FotoPublicacionDTO, MiPublicacionDTO, PublicacionDTO } from '../model/publicacion';
+import { errorMessage } from '../core/http-error';
 import { Delivery } from '../model/delivery';
 import { AdView } from '../model/ad';
 import { toPublication } from '../core/mappers';
@@ -18,6 +19,9 @@ export class PublicacionService {
   private solicitudService: SolicitudService = inject(SolicitudService);
   private listaCambio = new Subject<Delivery[]>();
   private anunciosCambio = new Subject<AdView[]>();
+  private errorCambio = new Subject<string>();
+  /** Clave de un aviso para la pantalla de anuncios (p. ej. la foto no se pudo subir). */
+  aviso = '';
 
   list(estado?: string): Observable<PublicacionDTO[]> {
     let params = new HttpParams();
@@ -35,6 +39,19 @@ export class PublicacionService {
   }
   cancel(id: number, motivo: string): Observable<PublicacionDTO> {
     return this.http.patch<PublicacionDTO>(this.url + '/' + id + '/cancel', { motivo });
+  }
+  /** Edita una publicación disponible (END-18). */
+  update(id: number, publicacion: EditarPublicacionDTO): Observable<PublicacionDTO> {
+    return this.http.put<PublicacionDTO>(this.url + '/' + id, publicacion);
+  }
+  /** Sube o reemplaza la foto (END-20, multipart con el campo «archivo»). */
+  subirFoto(id: number, archivo: File): Observable<FotoPublicacionDTO> {
+    const form = new FormData();
+    form.append('archivo', archivo);
+    return this.http.post<FotoPublicacionDTO>(this.url + '/' + id + '/photo', form);
+  }
+  eliminarFoto(id: number): Observable<unknown> {
+    return this.http.delete(this.url + '/' + id + '/photo');
   }
 
   /**
@@ -66,8 +83,13 @@ export class PublicacionService {
   actualizarLista(): void {
     this.listMineRows().subscribe({
       next: (data) => this.setList(data),
-      error: (err) => console.error('Error actualizando publicaciones', err),
+      error: (err) => this.errorCambio.next(errorMessage(err)),
     });
+  }
+
+  /** Mensaje (ya traducido) cuando no se pudo cargar la lista. */
+  getErrorCambio(): Observable<string> {
+    return this.errorCambio.asObservable();
   }
 
   /** Anuncios visibles en el mapa (los publica el mapa para que la cabecera los cuente). */

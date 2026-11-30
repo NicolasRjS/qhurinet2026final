@@ -49,6 +49,10 @@
 }
 
 .ver-anuncio {
+  font: inherit;
+  font-size: 12px;
+  background: #ffffff;
+  color: #16281f;
   border: 1px solid #d8dcd2;
   border-radius: 7px;
   padding: 7px 12px;
@@ -70,7 +74,7 @@
   align-self: center;
   font-family: 'IBM Plex Mono', monospace;
   font-size: 10px;
-  color: #8b9186;
+  color: #5f6a5c;
   background: #eceee7;
   padding: 4px 10px;
   border-radius: 12px;
@@ -102,7 +106,7 @@
   font-family: 'IBM Plex Mono', monospace;
   font-size: 9.5px;
   margin-top: 6px;
-  color: #8b9186;
+  color: #5f6a5c;
 }
 
 .mensaje.mio .hora {
@@ -111,7 +115,7 @@
 
 .error {
   font-size: 12px;
-  color: #b1573f;
+  color: #9a4a34;
 }
 
 .redactar {
@@ -125,12 +129,11 @@
 
 .campo {
   flex: 1;
-  border: 1px solid #e2e5dc;
+  border: 1px solid #7a8a7c;
   background: #f4f5f0;
   border-radius: 8px;
   padding: 11px 14px;
   font-size: 13px;
-  outline: none;
   color: #16281f;
 }
 
@@ -144,4 +147,17 @@
   border: none;
   border-radius: 8px;
   cursor: pointer;
+}
+
+/* Tablet: el panel de la entrega baja; móvil: una sola columna. */
+@media (max-width: 1100px) {
+  :host {
+    grid-template-columns: 280px 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  :host {
+    grid-template-columns: 1fr;
+  }
 }

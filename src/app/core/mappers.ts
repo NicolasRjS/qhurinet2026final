@@ -1,6 +1,7 @@
 import { AdView, RouteLocation } from '../model/ad';
-import { Delivery } from '../model/delivery';
+import { Delivery, SLOT_HOURS } from '../model/delivery';
 import { RecyclingPoint, PointTypeKey, POINT_TYPES } from '../model/point';
+import { MATERIALS } from '../model/material';
 import { MiPublicacionDTO, PublicacionDTO } from '../model/publicacion';
 import { MiSolicitudDTO } from '../model/solicitud';
 import { PuntoReciclajeDTO } from '../model/punto-reciclaje';
@@ -10,7 +11,11 @@ import { DocumentoVerificacionDTO } from '../model/documento';
 import { PerfilUsuarioDTO, MetodoPagoUsuarioDTO } from '../model/perfil-usuario';
 import { PayMethodView, PAY_KINDS, Profile, VerificationDoc } from '../model/profile';
 import { Ticket, TICKET_CATEGORIES } from '../model/support';
-import { fmtPhone, shortDate, timeOf } from './utilidades';
+import { fmtPhone, isoDate } from './utilidades';
+import { cantidad, diaMes, distancia, fechaCorta, hora, horaDelDia, numero, t, tiempoRelativo } from './formato';
+
+// Conversión de los DTO del backend a los modelos de la vista. Los textos se arman con el
+// idioma activo (core/formato.ts); al cambiar de idioma, las pantallas vuelven a mapear.
 
 const norm = (t: string): string => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
@@ -20,34 +25,39 @@ export const matKey = (nombre: string): string => {
   return ['carton', 'pet', 'vidrio', 'metal', 'plastico', 'papel', 'electronicos', 'organico'].includes(k) ? k : 'carton';
 };
 
+/** Nombre del material traducido si es del catálogo; si no, el nombre del back con mayúscula. */
+export const nombreMaterial = (nombre: string | null | undefined): string => {
+  const k = norm(nombre ?? '');
+  return MATERIALS[k] ? t(MATERIALS[k].label) : cap(nombre);
+};
+
 // ---------------------------------------------------------------- formato
-/** Decimales con coma, como en el prototipo (8,5 kg). */
-export const fmtNum = (n: number | null | undefined, digits = 1): string => Number(n ?? 0).toLocaleString('es-ES', { maximumFractionDigits: digits });
-export const kgLabel = (cantidad: number | null | undefined, unidad?: string | null): string => fmtNum(cantidad) + ' ' + (unidad || 'kg');
+/** Número con el separador decimal del idioma activo. */
+export const fmtNum = (n: number | null | undefined, digits = 1): string => numero(n, digits);
+export const kgLabel = (cant: number | null | undefined, unidad?: string | null): string => cantidad(cant, unidad);
 export const cap = (t: string | null | undefined): string => (t ? t.charAt(0).toUpperCase() + t.slice(1) : '');
 
-const pad = (n: number) => String(n).padStart(2, '0');
+/** Rango horario de una franja según el idioma («12:00–18:00» · «12:00 PM–6:00 PM»). */
+export const rangoFranja = (franja: string): string => {
+  const horas = SLOT_HOURS[franja];
+  return horas ? horaDelDia(horas[0]) + '–' + horaDelDia(horas[1]) : franja;
+};
 
-const RANGES: Record<string, string> = { manana: '08:00–12:00', tarde: '12:00–18:00', noche: '18:00–21:00' };
 /** Ventana compacta del prototipo: «HOY 12:00–18:00», «MAÑ 08:00–12:00», «AYER», «HACE 2 D» o «15/01». */
 export const windowLabel = (fecha: string | null | undefined, franja: string | null | undefined, now = new Date()): string => {
-  const range = franja ? RANGES[franja] ?? franja : '';
-  if (!fecha) return range || 'Por coordinar';
+  const range = franja ? rangoFranja(franja) : '';
+  if (!fecha) return range || t('formato.porCoordinar');
   const [y, m, d] = fecha.slice(0, 10).split('-').map(Number);
-  const diff = Math.round((new Date(y, m - 1, d).getTime() - new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) / 86400000);
-  const day = diff === 0 ? 'HOY' : diff === 1 ? 'MAÑ' : diff === -1 ? 'AYER' : diff < -1 ? 'HACE ' + -diff + ' D' : pad(d) + '/' + pad(m);
+  const dia = new Date(y, m - 1, d);
+  const diff = Math.round((dia.getTime() - new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) / 86400000);
+  const day = diff === 0 ? t('formato.hoy') : diff === 1 ? t('formato.manana') : diff === -1 ? t('formato.ayer')
+    : diff < -1 ? t('formato.haceDias', { n: -diff }) : diaMes(dia);
   return diff < -1 ? day : day + (range ? ' ' + range : '');
 };
 
-export const relativeTime = (iso: string | null | undefined, now = Date.now()): string => {
-  if (!iso) return '';
-  const mins = Math.max(0, Math.round((now - new Date(iso).getTime()) / 60000));
-  if (mins < 60) return 'hace ' + Math.max(1, mins) + ' min';
-  if (mins < 60 * 24) return 'hace ' + Math.round(mins / 60) + ' h';
-  return 'hace ' + Math.round(mins / 1440) + ' d';
-};
+export const relativeTime = (iso: string | null | undefined, now = Date.now()): string => tiempoRelativo(iso, now);
 
-/** Estado de la solicitud del backend → etiqueta mostrada. */
+/** Estado de la solicitud del backend → estado interno de la fila (se muestra con ESTADO_CLAVE). */
 export const REQUEST_STATE: Record<string, string> = {
   creada: 'Creada', coordinada: 'Coordinada', en_camino: 'En camino', ejecutada: 'Completado', cancelada: 'Cancelado',
 };
@@ -63,7 +73,7 @@ export function toPickup(d: MiSolicitudDTO): Delivery {
   const state = REQUEST_STATE[d.estado] ?? d.estado;
   return {
     id: 'r' + d.id, thread: 't' + d.id, code: 'QH-R' + d.id, requestId: d.id, publicationId: d.publicacionId ?? undefined,
-    kg: kgLabel(d.cantidad, d.unidadMedida), material: cap(d.material), place: d.direccion, person: d.contraparte,
+    kg: kgLabel(d.cantidad, d.unidadMedida), material: nombreMaterial(d.material), place: d.direccion, person: d.contraparte,
     window: windowLabel(d.fechaCoordinada, d.franjaHoraria), date: d.fechaCoordinada?.slice(0, 10), slot: d.franjaHoraria ?? undefined,
     state, priority: !!d.prioritaria, ...NEUTRAL,
   };
@@ -77,8 +87,8 @@ export function toPublication(d: MiPublicacionDTO, solicitudEstado?: string): De
     : 'Esperando';
   return {
     id: 'g' + d.id, thread: d.solicitudId ? 't' + d.solicitudId : '', requestId: d.solicitudId ?? undefined, publicationId: d.id,
-    kg: kgLabel(d.cantidad, d.unidadMedida), material: cap(d.material), posted: 'Publicado ' + relativeTime(d.fechaPublicacion),
-    person: d.reciclador || 'Sin reclamar', personFg: d.reciclador ? '#3d4a3f' : '#8b9186',
+    kg: kgLabel(d.cantidad, d.unidadMedida), material: nombreMaterial(d.material), posted: t('mapeo.publicado', { tiempo: relativeTime(d.fechaPublicacion) }),
+    person: d.reciclador || t('mapeo.sinReclamar'), personFg: d.reciclador ? '#3d4a3f' : '#5f6a5c',
     window: windowLabel(d.fechaCoordinada, d.franjaHoraria), state, ...NEUTRAL,
   };
 }
@@ -98,17 +108,18 @@ export const haversineKm = (a: { lat: number; lng: number }, b: { lat: number; l
   const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2;
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 };
-const km1 = (n: number) => n.toFixed(1).replace('.', ',');
 
 export function toAd(d: PublicacionDTO, origin = CITY_CENTER): AdView {
   const dist = haversineKm(origin, { lat: Number(d.latitud ?? origin.lat), lng: Number(d.longitud ?? origin.lng) });
   const { x, y } = project(d.latitud, d.longitud);
   return {
     id: 'a' + d.id, publicationId: d.id, kgNum: Number(d.cantidad), kg: kgLabel(d.cantidad, d.unidadMedida),
-    mat: matKey(d.categoriaMaterialNombre), material: cap(d.categoriaMaterialNombre),
+    mat: matKey(d.categoriaMaterialNombre), material: nombreMaterial(d.categoriaMaterialNombre),
     place: d.generadorNombreCompleto + ' · ' + d.direccion + (d.distrito ? ', ' + d.distrito : ''),
-    dist: km1(dist) + ' KM', eta: '~' + Math.max(1, Math.round((dist / 15) * 60)) + ' MIN',
+    distKm: dist, dist: distancia(dist).toUpperCase(), eta: t('mapeo.eta', { min: Math.max(1, Math.round((dist / 15) * 60)) }).toUpperCase(),
     window: windowLabel(d.fechaDisponibilidad, d.franjaHoraria).toUpperCase(), x, y,
+    today: !!d.fechaDisponibilidad && d.fechaDisponibilidad.slice(0, 10) === isoDate(new Date()),
+    publicadoEn: d.fechaPublicacion ? new Date(d.fechaPublicacion).getTime() : 0,
   };
 }
 
@@ -131,24 +142,25 @@ export const toLocation = (a: AdView, pickup: string | null): RouteLocation => (
 export function toNotificacion(n: NotificacionDTO): Notificacion {
   const cut = n.mensaje.search(/[.:]/);
   return {
-    id: 'n' + n.id, apiId: n.id, title: cut > 0 && cut < 48 ? n.mensaje.slice(0, cut) : 'Notificación', text: n.mensaje,
-    time: (shortDate(n.fechaCreacion) + ' · ' + timeOf(n.fechaCreacion)).toUpperCase(), read: n.leida,
+    id: 'n' + n.id, apiId: n.id, title: cut > 0 && cut < 48 ? n.mensaje.slice(0, cut) : t('notificaciones.tituloGenerico'), text: n.mensaje,
+    time: (fechaCorta(n.fechaCreacion) + ' · ' + hora(n.fechaCreacion)).toUpperCase(), read: n.leida,
   };
 }
 
-export function toTicket(t: TicketSoporteDTO): Ticket {
+export function toTicket(tk: TicketSoporteDTO): Ticket {
+  const categoria = TICKET_CATEGORIES[tk.categoria];
   return {
-    id: '#' + t.id, title: t.asunto, category: TICKET_CATEGORIES[t.categoria] ?? t.categoria,
-    state: t.estado === 'cerrado' ? 'Cerrado' : 'Abierto', evidence: !!t.evidenciaUrl, evidenceName: t.evidenciaUrl ? 'adjunta' : '',
+    id: '#' + tk.id, title: tk.asunto, category: categoria ? t(categoria) : tk.categoria,
+    state: tk.estado === 'cerrado' ? 'cerrado' : 'abierto', evidence: !!tk.evidenciaUrl, evidenceName: tk.evidenciaUrl ? t('misTickets.adjunta') : '',
   };
 }
 
-const DOC_LABELS: Record<string, string> = { dni: 'Documento de identidad', ruc: 'RUC del negocio', otro: 'Otro documento' };
+const DOC_LABELS: Record<string, string> = { dni: 'documentos.nombres.dni', ruc: 'documentos.nombres.ruc', otro: 'documentos.nombres.otro' };
 
 export function toDocumento(d: DocumentoVerificacionDTO): VerificationDoc {
   return {
-    id: 'd' + d.id, type: d.tipo.toUpperCase(), name: DOC_LABELS[d.tipo.toLowerCase()] ?? 'Documento',
-    state: d.estado ? cap(d.estado) : 'Pendiente', date: shortDate(d.fechaSubida),
+    id: 'd' + d.id, type: d.tipo.toUpperCase(), name: t(DOC_LABELS[d.tipo.toLowerCase()] ?? 'documentos.nombres.generico'),
+    state: (d.estado || 'pendiente').toLowerCase(), date: fechaCorta(d.fechaSubida),
   };
 }
 
@@ -164,6 +176,6 @@ export function toPayMethod(m: MetodoPagoUsuarioDTO): PayMethodView {
   const dato = m.dato ?? '';
   const detail = m.tipo === 'tarjeta' ? '•••• ' + dato
     : ['yape', 'plin'].includes(m.tipo) ? dato.replace(/^(\d{3})\d{3}(\d{3})$/, '$1 ••• $2')
-    : m.tipo === 'transferencia' ? '•••• ' + dato.slice(-4) : 'Pago en mano al entregar';
-  return { id: 'm' + m.id, label: kind.short, bg: kind.bg, fg: kind.fg, detail, isDefault: !!m.predeterminado, canUse: !m.predeterminado };
+    : m.tipo === 'transferencia' ? '•••• ' + dato.slice(-4) : t('pagos.enMano');
+  return { id: 'm' + m.id, label: t(kind.short), bg: kind.bg, fg: kind.fg, detail, isDefault: !!m.predeterminado, canUse: !m.predeterminado };
 }

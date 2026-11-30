@@ -1,16 +1,17 @@
 import { Delivery, DeliveryRow, SCANNABLE_STATES, rowRole } from '../model/delivery';
+import { t } from './formato';
 
 // Ciclo de vida del recojo (backend): creada → coordinada → en_camino → ejecutada, con cancelada.
 // Reclamar un anuncio deja el recojo «Creada»; coordinar día y franja lo pasa a «Coordinada»;
 // iniciar el recorrido lo pone «En camino»; validar el QR del generador lo completa.
 const STATE_STYLE: Record<string, [string, string]> = {
-  Creada: ['#fdf3dd', '#8a6a1f'],
+  Creada: ['#fdf3dd', '#7a5c18'],
   Coordinada: ['#eceee7', '#5d6b5f'],
   'En camino': ['#eef2e4', '#3f6224'],
   Completado: ['#eef2e4', '#3f6224'],
-  Reprogramado: ['#fdf3dd', '#8a6a1f'],
-  Cancelado: ['#f7e9e4', '#b1573f'],
-  Esperando: ['#fdf3dd', '#8a6a1f'],
+  Reprogramado: ['#fdf3dd', '#7a5c18'],
+  Cancelado: ['#f7e9e4', '#9a4a34'],
+  Esperando: ['#fdf3dd', '#7a5c18'],
   Reclamado: ['#eceee7', '#5d6b5f'],
 };
 
@@ -34,8 +35,8 @@ export function toRow(row: Delivery): DeliveryRow {
     stateBg: style ? style[0] : row.stateBg,
     stateFg: style ? style[1] : row.stateFg,
     locked,
-    lockHint: locked ? 'Esta recolección ya está cerrada.' : '',
-    priorityLabel: row.priority ? 'Quitar prioridad' : 'Marcar como prioritaria',
+    lockHint: locked ? t('tablaEntregas.cerrada') : '',
+    priorityLabel: row.priority ? t('tablaEntregas.quitarPrioridad') : t('tablaEntregas.marcarPrioridad'),
     canTrack: !isRecojo && row.state === 'En camino',
     canRate: !isRecojo && row.state === 'Completado' && !!row.requestId,
     canScan: isRecojo && canScan(row),

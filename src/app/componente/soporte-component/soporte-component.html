@@ -1,14 +1,17 @@
 <div class="pantalla">
   <div class="tarjeta faq">
-    <div class="titulo">Preguntas frecuentes</div>
+    <h2 class="titulo">{{ 'soporte.faq' | translate }}</h2>
+    @if (faqsCargando) { <div role="status" class="estado">{{ 'comun.cargando' | translate }}</div> }
+    @if (faqsError) { <div role="alert" class="estado error">{{ faqsError }}</div> }
+    @if (!faqsCargando && !faqsError && !faqs.length) { <div role="status" class="estado">{{ 'soporte.sinFaqs' | translate }}</div> }
     <div class="lista">
       @for (q of faqs; track $index; let i = $index) {
         <div class="pregunta">
-          <button type="button" class="pregunta-boton" [attr.aria-expanded]="!!abiertas[i]" (click)="toggleFaq(i)">
+          <h3 class="pregunta-encabezado"><button type="button" class="pregunta-boton" [attr.aria-expanded]="!!abiertas[i]" [attr.aria-controls]="abiertas[i] ? 'faq-respuesta-' + i : null" (click)="toggleFaq(i)">
             <span class="pregunta-texto">{{ q.pregunta }}</span>
-            <span class="signo">{{ abiertas[i] ? '−' : '+' }}</span>
-          </button>
-          @if (abiertas[i]) { <div class="respuesta">{{ q.respuesta }}</div> }
+            <span class="signo" aria-hidden="true">{{ abiertas[i] ? '−' : '+' }}</span>
+          </button></h3>
+          @if (abiertas[i]) { <div class="respuesta" [id]="'faq-respuesta-' + i">{{ q.respuesta }}</div> }
         </div>
       }
     </div>
@@ -16,11 +19,17 @@
 
   <div class="columna">
     <div class="llamada">
-      <div class="kicker">SITUACIÓN EXTREMA</div>
-      <div class="llamada-titulo">Habla por teléfono con el equipo administrativo</div>
-      <div class="llamada-texto">Para riesgos de seguridad, incumplimientos graves o suplantación de identidad.</div>
-      <div class="llamar">Llamar ahora</div>
-      <div class="disponible">DISPONIBLE 24/7</div>
+      <div class="kicker">{{ 'soporte.extrema' | translate }}</div>
+      <h2 class="llamada-titulo">{{ 'soporte.llamadaTitulo' | translate }}</h2>
+      <div class="llamada-texto">{{ 'soporte.llamadaTexto' | translate }}</div>
+      @if (contactoCargando) {
+        <div role="status" class="llamada-texto">{{ 'comun.cargando' | translate }}</div>
+      } @else if (contacto) {
+        <a class="llamar" [href]="telefonoHref()">{{ 'soporte.llamar' | translate }} · {{ contacto.telefono }}</a>
+        <div class="disponible">{{ contacto.horarioAtencion }}</div>
+      } @else {
+        <div role="alert" class="llamada-texto">{{ 'soporte.sinContacto' | translate }}</div>
+      }
     </div>
 
     <app-reportar-caso-component />

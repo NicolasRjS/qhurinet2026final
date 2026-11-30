@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { PayMethodView } from '../../model/profile';
 
 /** Tarjeta «Métodos de pago» del perfil. */
@@ -6,7 +7,7 @@ import { PayMethodView } from '../../model/profile';
   selector: 'app-metodos-pago-component',
   // Angular 22 usa OnPush por defecto; Eager revisa el componente en cada ciclo, como en la referencia (Angular 20).
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [],
+  imports: [TranslatePipe],
   templateUrl: './metodos-pago-component.html',
   styleUrl: './metodos-pago-component.css',
 })

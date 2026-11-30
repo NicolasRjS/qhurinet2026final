@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, Subject } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Notificacion, NotificacionDTO } from '../model/notificacion';
+import { Notificacion, NotificacionDTO, NotificacionesNoLeidasDTO } from '../model/notificacion';
 import { toNotificacion } from '../core/mappers';
 
 /** Notificaciones del usuario (campana de la cabecera). */
@@ -11,9 +11,14 @@ export class NotificacionService {
   private url = environment.apiUrl + '/notifications';
   private http: HttpClient = inject(HttpClient);
   private listaCambio = new Subject<Notificacion[]>();
+  private noLeidasCambio = new Subject<number>();
 
   list(): Observable<NotificacionDTO[]> {
     return this.http.get<NotificacionDTO[]>(this.url);
+  }
+  /** Cantidad de notificaciones sin leer, para la insignia de la campana. */
+  unreadCount(): Observable<NotificacionesNoLeidasDTO> {
+    return this.http.get<NotificacionesNoLeidasDTO>(this.url + '/unread-count');
   }
   read(id: number): Observable<unknown> {
     return this.http.patch(this.url + '/' + id + '/read', {});
@@ -31,7 +36,18 @@ export class NotificacionService {
   actualizarLista(): void {
     this.list().subscribe({
       next: (data) => this.setList(data.map(toNotificacion)),
-      error: (err) => console.error('Error actualizando notificaciones', err),
+      // Sin red no se cambia la lista que ya se muestra; la campana reintenta en su próximo ciclo.
+      error: () => undefined,
+    });
+  }
+
+  getNoLeidasCambio(): Observable<number> {
+    return this.noLeidasCambio.asObservable();
+  }
+  actualizarNoLeidas(): void {
+    this.unreadCount().subscribe({
+      next: (r) => this.noLeidasCambio.next(Number(r?.cantidad ?? 0)),
+      error: () => undefined,
     });
   }
 }

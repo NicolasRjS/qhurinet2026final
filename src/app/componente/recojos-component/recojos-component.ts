@@ -1,10 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Delivery, DeliveryAction, TIME_SLOTS } from '../../model/delivery';
 import { SolicitudService } from '../../services/solicitud-service';
 import { NotificacionService } from '../../services/notificacion-service';
 import { RutaService } from '../../services/ruta-service';
+import { IdiomaService } from '../../services/idioma-service';
+import { EstadoUbicacion, UbicacionService } from '../../services/ubicacion-service';
 import { canScan, isClosed } from '../../core/entregas';
 import { DeliveryTab } from '../../core/mappers';
 import { validDate } from '../../core/utilidades';
@@ -20,7 +23,7 @@ import { ValorarDialogComponent } from '../valorar-dialog-component/valorar-dial
   selector: 'app-recojos-component',
   // Angular 22 usa OnPush por defecto; Eager revisa el componente en cada ciclo, como en la referencia (Angular 20).
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [TablaEntregasComponent, ResumenMesComponent, AccionDialogComponent, EscanerDialogComponent, ValorarDialogComponent],
+  imports: [TablaEntregasComponent, ResumenMesComponent, AccionDialogComponent, EscanerDialogComponent, ValorarDialogComponent, TranslatePipe],
   templateUrl: './recojos-component.html',
   styleUrl: './recojos-component.css',
 })
@@ -28,10 +31,16 @@ export class RecojosComponent implements OnInit, OnDestroy {
   solicitudService: SolicitudService = inject(SolicitudService);
   notificacionService: NotificacionService = inject(NotificacionService);
   rutaService: RutaService = inject(RutaService);
+  idiomaService: IdiomaService = inject(IdiomaService);
+  ubicacionService: UbicacionService = inject(UbicacionService);
   router: Router = inject(Router);
   route: ActivatedRoute = inject(ActivatedRoute);
 
   filas: Delivery[] = [];
+  /** true hasta recibir la primera lista (estado de carga). */
+  cargando = true;
+  /** Estado de la ubicación compartida con el generador (recojos en camino). */
+  ubicacion: EstadoUbicacion = 'inactiva';
   pestana: DeliveryTab = 'activos';
   error = '';
   // Diálogos
@@ -50,8 +59,17 @@ export class RecojosComponent implements OnInit, OnDestroy {
     if (tab === 'activos' || tab === 'completados' || tab === 'cancelados') this.pestana = tab;
     this.suscripcion = this.solicitudService.getListaCambio().subscribe((data) => {
       this.filas = data;
+      this.cargando = false;
       this.abrirDesdeEnlace();
     });
+    this.suscripcion.add(this.solicitudService.getErrorCambio().subscribe((m) => {
+      this.cargando = false;
+      this.error = m;
+    }));
+    this.ubicacion = this.ubicacionService.estado;
+    this.suscripcion.add(this.ubicacionService.getEstadoCambio().subscribe((e) => (this.ubicacion = e)));
+    // Kilos, materiales y ventanas se arman con el idioma activo.
+    this.suscripcion.add(this.idiomaService.getIdiomaCambio().subscribe(() => this.solicitudService.actualizarLista()));
     this.solicitudService.actualizarLista();
   }
 

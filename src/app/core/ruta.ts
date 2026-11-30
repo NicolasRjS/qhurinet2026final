@@ -1,4 +1,5 @@
 import { ROUTE_ORIGIN, RouteLocation } from '../model/ad';
+import { cantidad, distancia } from './formato';
 
 // Cálculo LOCAL de la ruta del reciclador sobre el lienzo dibujado del mapa.
 // No llama a ningún servicio externo: la optimización es «vecino más cercano».
@@ -34,9 +35,9 @@ export function routeStats(locs: RouteLocation[], ids: string[]): RouteStats {
   });
   return {
     stops,
-    kg: kg.toLocaleString('es-ES') + ' kg',
+    kg: cantidad(kg, 'kg'),
     distance,
-    distanceLabel: distance.toFixed(1).replace('.', ',') + ' km',
+    distanceLabel: distancia(distance),
     minutes: Math.ceil((distance / 15) * 60 + stops.length * 3),
   };
 }

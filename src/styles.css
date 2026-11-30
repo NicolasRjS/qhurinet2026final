@@ -19,7 +19,7 @@ body {
 }
 
 a {
-  color: #4c7a2f;
+  color: #3f6224;
   text-decoration: none;
 }
 
@@ -35,7 +35,7 @@ select {
 
 input::placeholder,
 textarea::placeholder {
-  color: #8b9186;
+  color: #5f6a5c;
 }
 
 ::-webkit-scrollbar {
@@ -134,7 +134,7 @@ textarea::placeholder {
 }
 
 .flow-button:disabled {
-  opacity: 0.45;
+  opacity: 0.6;
   cursor: default;
 }
 
@@ -144,7 +144,7 @@ textarea::placeholder {
 }
 
 .flow-danger {
-  color: #b1573f;
+  color: #9a4a34;
   border-color: #b1573f;
 }
 
@@ -156,7 +156,7 @@ textarea::placeholder {
   font-size: 13px;
   color: #16281f;
   background: #f4f5f0;
-  border: 1px solid #e2e5dc;
+  border: 1px solid #7a8a7c;
   border-radius: 8px;
 }
 
@@ -186,7 +186,7 @@ textarea::placeholder {
 .flow-heading {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 10px;
-  color: #6c7a6e;
+  color: #5d6b5f;
   letter-spacing: 0.06em;
 }
 
@@ -228,7 +228,7 @@ textarea::placeholder {
   --mat-sys-on-primary: #ffffff;
   --mat-sys-primary-container: #a3d24a;
   --mat-sys-on-primary-container: #16281f;
-  --mat-sys-error: #b1573f;
+  --mat-sys-error: #9a4a34;
   --mat-sys-surface: #ffffff;
   --mat-sys-on-surface: #16281f;
   --mat-sys-body-large-font: 'IBM Plex Sans', system-ui, sans-serif;
@@ -247,7 +247,7 @@ textarea::placeholder {
   --mat-form-field-filled-focus-state-layer-opacity: 0;
   --mat-form-field-filled-hover-state-layer-opacity: 0;
   --mat-form-field-filled-input-text-color: #16281f;
-  --mat-form-field-filled-input-text-placeholder-color: #8b9186;
+  --mat-form-field-filled-input-text-placeholder-color: #5f6a5c;
   --mat-form-field-filled-caret-color: #16281f;
   --mat-form-field-container-text-size: 13px;
   --mat-form-field-container-text-line-height: 18px;
@@ -261,7 +261,7 @@ textarea::placeholder {
 .flat-field input, .flat-field .mat-mdc-select { letter-spacing: normal; font-family: 'IBM Plex Sans', Helvetica, sans-serif; }
 .flat-field .mat-mdc-text-field-wrapper {
   background: #f4f5f0;
-  border: 1px solid #e2e5dc;
+  border: 1px solid #7a8a7c;
   border-radius: 8px;
   padding: 0 12px;
 }
@@ -294,3 +294,129 @@ textarea::placeholder {
 .flat-field .mat-mdc-select-arrow-wrapper { height: 18px; }
 .flat-field .mat-mdc-form-field-infix { display: flex; align-items: center; }
 .flat-field .mat-mdc-select, .flat-field .mat-mdc-input-element { width: 100%; }
+
+/* ================================================================
+   Accesibilidad (WCAG 2.2 AA)
+   ================================================================ */
+
+/* Encabezados semánticos (h1 por pantalla, h2 en tarjetas y diálogos): el tamaño lo da su clase. */
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+}
+
+/* Foco visible en todo control al navegar con teclado (contraste ≥ 3:1 sobre fondos claros). */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible,
+[role='tab']:focus-visible {
+  outline: 2px solid #3f6224;
+  outline-offset: 2px;
+}
+
+/* Sobre fondos oscuros (barra lateral, panel de acceso) el foco usa la lima. */
+.sobre-oscuro a:focus-visible,
+.sobre-oscuro button:focus-visible {
+  outline-color: #a3d24a;
+}
+
+/* Objetivos táctiles y de puntero de al menos 24 × 24 px (WCAG 2.5.8). */
+button,
+select,
+[role='button'],
+[role='tab'],
+[role='radio'] {
+  min-height: 24px;
+  min-width: 24px;
+}
+
+/* Estado deshabilitado: legible y sin parecer accionable. */
+.flow-button:disabled,
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Enlace «Saltar al contenido»: visible solo cuando recibe el foco. */
+.saltar {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #16281f;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.saltar:focus,
+.saltar:focus-visible {
+  top: 12px;
+  color: #ffffff;
+  outline: 2px solid #a3d24a;
+  outline-offset: 2px;
+}
+
+/* El contenedor principal recibe el foco del salto sin dibujar un borde. */
+main:focus {
+  outline: none;
+}
+
+/* Respeta la preferencia de movimiento reducido del sistema. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Formulario dentro de un diálogo: no crea caja propia, sus hijos se ordenan como antes. */
+.formulario-dialogo {
+  display: contents;
+}
+
+/* Número de parada sobre los pines del mapa: se dibuja con ::after para que no se mezcle
+   con el nombre accesible del pin (que ya dice «parada N»). */
+[data-parada]::after {
+  content: attr(data-parada);
+  position: absolute;
+  right: -7px;
+  top: -9px;
+  width: 19px;
+  height: 19px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #16281f;
+  color: #ffffff;
+  font: 10px 'IBM Plex Mono', monospace;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Diálogos y paneles laterales: nunca más anchos que la pantalla. */
+.flow-overlay > * {
+  max-width: 100%;
+}
+
+@media (max-width: 600px) {
+  .flow-overlay {
+    padding: 12px;
+  }
+
+  .flow-side {
+    width: 100%;
+  }
+}

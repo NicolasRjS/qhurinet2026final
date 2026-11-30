@@ -1,6 +1,9 @@
+import { AsyncPipe } from '@angular/common';
+import { ArchivoPipe } from '../../core/archivo-pipe';
 import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { PerfilUsuarioDTO } from '../../model/perfil-usuario';
 import { CategoriaMaterialDTO } from '../../model/categoria-material';
 import { PayMethodView, Profile, PROFILE_EMPTY, VerificationDoc } from '../../model/profile';
@@ -12,7 +15,9 @@ import { DocumentoService } from '../../services/documento-service';
 import { ReporteService } from '../../services/reporte-service';
 import { CategoriaMaterialService } from '../../services/categoria-material-service';
 import { RutaService } from '../../services/ruta-service';
-import { cap, kgLabel, toPayMethod, toProfile } from '../../core/mappers';
+import { IdiomaService } from '../../services/idioma-service';
+import { kgLabel, nombreMaterial, toPayMethod, toProfile } from '../../core/mappers';
+import { numero } from '../../core/formato';
 import { downloadBlob, shortDate } from '../../core/utilidades';
 import { errorMessage } from '../../core/http-error';
 import { MetodosPagoComponent } from '../metodos-pago-component/metodos-pago-component';
@@ -29,7 +34,7 @@ import { MetodoPagoDialogComponent } from '../metodo-pago-dialog-component/metod
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MetodosPagoComponent, HistorialComponent, VerificacionComponent,
-    EditarPerfilDialogComponent, DocumentosDialogComponent, MetodoPagoDialogComponent,
+    EditarPerfilDialogComponent, DocumentosDialogComponent, MetodoPagoDialogComponent, TranslatePipe, AsyncPipe, ArchivoPipe,
   ],
   templateUrl: './perfil-component.html',
   styleUrl: './perfil-component.css',
@@ -41,6 +46,8 @@ export class PerfilComponent implements OnInit, OnDestroy {
   reporteService: ReporteService = inject(ReporteService);
   categoriaService: CategoriaMaterialService = inject(CategoriaMaterialService);
   rutaService: RutaService = inject(RutaService);
+  idiomaService: IdiomaService = inject(IdiomaService);
+  translate: TranslateService = inject(TranslateService);
   router: Router = inject(Router);
   route: ActivatedRoute = inject(ActivatedRoute);
 
@@ -66,17 +73,14 @@ export class PerfilComponent implements OnInit, OnDestroy {
     this.suscripciones.push(this.documentoService.getListaCambio().subscribe((d) => (this.documentos = d)));
     this.perfilService.actualizarPerfil();
     this.documentoService.actualizarLista();
-    this.categoriaService.list().subscribe({ next: (c) => (this.categorias = c), error: (e) => console.error('Error cargando categorías', e) });
-    this.reporteService.history().subscribe({
-      next: (lista) => (this.historial = lista.map((h) => ({
-        type: this.esGenerador ? 'Publicación' : 'Recojo',
-        material: cap(h.material) + ' · ' + kgLabel(h.cantidad, h.unidadMedida),
-        party: h.contraparte ?? '',
-        date: shortDate(h.fecha),
-        rating: h.calificacionRecolector != null ? String(h.calificacionRecolector) : '—',
-      }))),
-      error: (e) => console.error('Error cargando historial', e),
-    });
+    this.categoriaService.list().subscribe({ next: (c) => (this.categorias = c), error: () => (this.categorias = []) });
+    this.cargarHistorial();
+    // Fechas, kilos, materiales y métodos de pago se vuelven a armar con el idioma nuevo.
+    this.suscripciones.push(this.idiomaService.getIdiomaCambio().subscribe(() => {
+      this.perfilService.actualizarPerfil();
+      this.documentoService.actualizarLista();
+      this.cargarHistorial();
+    }));
     // Deep links: ?edit=perfil, ?docs=1, ?pay=1
     const q = this.route.snapshot.queryParamMap;
     if (q.get('edit') === 'perfil') this.editarAbierto = true;
@@ -86,6 +90,19 @@ export class PerfilComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.suscripciones.forEach((s) => s.unsubscribe());
+  }
+
+  private cargarHistorial(): void {
+    this.reporteService.history().subscribe({
+      next: (lista) => (this.historial = lista.map((h) => ({
+        type: this.translate.instant(this.esGenerador ? 'perfil.tipoPublicacion' : 'perfil.tipoRecojo'),
+        material: nombreMaterial(h.material) + ' · ' + kgLabel(h.cantidad, h.unidadMedida),
+        party: h.contraparte ?? '',
+        date: shortDate(h.fecha),
+        rating: h.calificacionRecolector != null ? numero(h.calificacionRecolector, 1) : '—',
+      }))),
+      error: (e) => (this.error = errorMessage(e)),
+    });
   }
 
   private aplicarPerfil(p: PerfilUsuarioDTO): void {
@@ -100,26 +117,24 @@ export class PerfilComponent implements OnInit, OnDestroy {
     return this.perfil.name.trim()[0]?.toUpperCase() || '?';
   }
   lineaRol(): string {
-    return (this.esGenerador ? 'Generador' : 'Reciclador') + ' · Lima';
+    return this.translate.instant(this.esGenerador ? 'perfil.lineaGenerador' : 'perfil.lineaReciclador');
   }
   verificado(): string {
-    return this.datos?.verificado ? 'Verificado' : 'Sin verificar';
+    return this.translate.instant(this.datos?.verificado ? 'perfil.verificado' : 'perfil.sinVerificar');
   }
   materiales(): string {
-    return this.perfil.mats.map((k) => MATERIALS[k]?.label ?? k).join(', ') || 'Sin materiales';
+    return this.perfil.mats.map((k) => (MATERIALS[k] ? this.translate.instant(MATERIALS[k].label) : k)).join(', ') || this.translate.instant('perfil.sinMateriales');
   }
   rating(): string {
     const r = this.datos?.calificacionPromedio;
-    return r != null ? Number(r).toFixed(1) : '—';
+    return r != null ? numero(r, 1, 1) : '—';
   }
   visibilidad(): string {
-    return this.disponible ? 'Activa' : 'Oculta';
+    return this.translate.instant(this.disponible ? 'perfil.activa' : 'perfil.oculta');
   }
   pistaVisibilidad(): string {
-    if (this.disponible) {
-      return this.esGenerador ? 'Tus anuncios aparecen en el mapa de los recicladores.' : 'Apareces como reciclador disponible en el mapa.';
-    }
-    return this.esGenerador ? 'Tus anuncios quedan ocultos: nadie nuevo puede reclamarlos.' : 'Estás oculto en el mapa: no recibirás anuncios nuevos.';
+    const clave = (this.disponible ? 'perfil.pistaActiva' : 'perfil.pistaOculta') + (this.esGenerador ? 'Generador' : 'Reciclador');
+    return this.translate.instant(clave);
   }
 
   // ---- Acciones

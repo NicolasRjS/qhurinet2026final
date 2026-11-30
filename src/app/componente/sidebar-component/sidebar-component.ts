@@ -1,6 +1,9 @@
+import { AsyncPipe } from '@angular/common';
+import { ArchivoPipe } from '../../core/archivo-pipe';
 import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { TranslatePipe } from '@ngx-translate/core';
 import { GENERADOR_TABS, RECICLADOR_TABS, Tab, TAB_LABELS } from '../../model/account';
 import { LoginService } from '../../services/login-service';
 import { PerfilService } from '../../services/perfil-service';
@@ -12,7 +15,7 @@ import { LogoComponent } from '../logo-component/logo-component';
   selector: 'app-sidebar-component',
   // Angular 22 usa OnPush por defecto; Eager revisa el componente en cada ciclo, como en la referencia (Angular 20).
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [RouterLink, RouterLinkActive, IconoComponent, LogoComponent],
+  imports: [RouterLink, RouterLinkActive, IconoComponent, LogoComponent, TranslatePipe, AsyncPipe, ArchivoPipe],
   templateUrl: './sidebar-component.html',
   styleUrl: './sidebar-component.css',
 })
@@ -21,14 +24,15 @@ export class SidebarComponent implements OnInit, OnDestroy {
   perfilService: PerfilService = inject(PerfilService);
 
   items: { tab: Tab; label: string }[] = [];
-  modo = 'REC';
+  /** Clave del modo (REC / GEN). */
+  modo = 'sidebar.modoReciclador';
   foto = '';
   inicial = '?';
   private suscripcion: Subscription;
 
   ngOnInit(): void {
     const esGenerador = this.loginService.getRole() === 'generador';
-    this.modo = esGenerador ? 'GEN' : 'REC';
+    this.modo = esGenerador ? 'sidebar.modoGenerador' : 'sidebar.modoReciclador';
     this.items = (esGenerador ? GENERADOR_TABS : RECICLADOR_TABS).map((t) => ({ tab: t, label: TAB_LABELS[t] }));
     this.suscripcion = this.perfilService.getPerfilCambio().subscribe((p) => {
       this.foto = p.fotoPerfilUrl ?? '';

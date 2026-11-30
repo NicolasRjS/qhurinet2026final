@@ -1,0 +1,39 @@
+.selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 4px 0 10px;
+  border: 1px solid #7a8a7c;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #16281f;
+}
+
+.etiqueta {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.icono {
+  width: 16px;
+  height: 16px;
+}
+
+.campo {
+  height: 32px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+}
+
+.campo:focus-visible {
+  outline: 2px solid #4c7a2f;
+  outline-offset: 2px;
+  border-radius: 4px;
+}

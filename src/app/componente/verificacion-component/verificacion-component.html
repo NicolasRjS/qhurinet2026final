@@ -1,12 +1,12 @@
-<div class="titulo">Verificación</div>
-<div class="texto">{{ aprobados() }} documentos aprobados. La validación es automática y te da prioridad en anuncios nuevos.</div>
-<div class="lista">
+<h2 class="titulo">{{ 'verificacion.titulo' | translate }}</h2>
+<div class="texto">{{ 'verificacion.texto' | translate: { n: aprobados() } }}</div>
+<ul class="lista" role="list">
   @for (d of documentos; track d.id) {
-    <div class="documento" [class.aprobado]="d.state === 'Aprobado'">
-      <div class="punto"></div>
+    <li class="documento" [class.aprobado]="d.state === 'aprobado'">
+      <div class="punto" aria-hidden="true"></div>
       <div class="nombre">{{ d.name }}</div>
-      <div class="estado">{{ d.state.toUpperCase() }}</div>
-    </div>
+      <div class="estado">{{ ('documentos.estados.' + d.state) | translate | uppercase }}</div>
+    </li>
   }
-</div>
-<button type="button" class="flow-button ver" (click)="abrir.emit()">Ver y subir documentos</button>
+</ul>
+<button type="button" class="flow-button ver" (click)="abrir.emit()">{{ 'verificacion.ver' | translate }}</button>

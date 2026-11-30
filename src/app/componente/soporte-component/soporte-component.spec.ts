@@ -33,13 +33,13 @@ describe('SoporteComponent', () => {
 
   it('un reporte con evidencia crea un ticket Abierto en el servidor', () => {
     const r = reporte();
-    r.categoria = 'Material distinto';
+    r.categoria = 'material_no_coincide';
     r.form.setValue({ texto: 'El material no coincide con el anuncio.' });
     r.onArchivo({ target: { files: [{ name: 'foto-evidencia.jpg', type: 'text/plain' }] } } as unknown as Event);
     r.enviar();
     fixture.detectChanges();
     const t = tickets().tickets[0];
-    expect(t.state).toBe('Abierto');
+    expect(t.state).toBe('abierto');
     expect(tickets().meta(t)).toContain('Material distinto');
     expect(tickets().meta(t)).toContain('evidencia');
     expect(r.aviso).toContain('creado');

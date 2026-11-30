@@ -2,7 +2,8 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, Subject } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { CrearTicketDTO, FaqDTO, TicketSoporteDTO } from '../model/ticket-soporte';
+import { ContactoSoporteDTO, CrearTicketDTO, FaqDTO, TicketSoporteDTO } from '../model/ticket-soporte';
+import { errorMessage } from '../core/http-error';
 import { Ticket } from '../model/support';
 import { toTicket } from '../core/mappers';
 
@@ -12,7 +13,12 @@ export class TicketSoporteService {
   private url = environment.apiUrl;
   private http: HttpClient = inject(HttpClient);
   private listaCambio = new Subject<Ticket[]>();
+  private errorCambio = new Subject<string>();
 
+  /** Teléfono y horario del equipo de soporte (40-EP6). */
+  contacto(): Observable<ContactoSoporteDTO> {
+    return this.http.get<ContactoSoporteDTO>(this.url + '/support/contact');
+  }
   faqs(): Observable<FaqDTO[]> {
     return this.http.get<FaqDTO[]>(this.url + '/faqs');
   }
@@ -34,10 +40,13 @@ export class TicketSoporteService {
   getListaCambio(): Observable<Ticket[]> {
     return this.listaCambio.asObservable();
   }
+  getErrorCambio(): Observable<string> {
+    return this.errorCambio.asObservable();
+  }
   actualizarLista(): void {
     this.list().subscribe({
       next: (data) => this.setList(data.map(toTicket)),
-      error: (err) => console.error('Error actualizando tickets', err),
+      error: (err) => this.errorCambio.next(errorMessage(err)),
     });
   }
 }

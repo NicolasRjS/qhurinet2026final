@@ -1,0 +1,49 @@
+:host {
+  display: block;
+}
+
+.pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 14px 28px;
+  border-top: 1px solid #e2e5dc;
+  font-size: 12px;
+  color: #5d6b5f;
+}
+
+.marca {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+}
+
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  color: #3f6224;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.enlace:hover {
+  color: #16281f;
+}
+
+.icono {
+  width: 14px;
+  height: 14px;
+}
+
+.oscuro {
+  border-top-color: #2f4a38;
+  color: #c3d3c6;
+}
+
+.oscuro .enlace {
+  color: #a3d24a;
+}

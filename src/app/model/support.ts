@@ -1,30 +1,35 @@
-// Soporte: tickets, categorías y reglas de sugerencia de material.
+// Soporte: tickets, categorías y opciones de pago del anuncio.
 
 export class Ticket {
   id: string;
   title: string;
+  /** Categoría ya traducida. */
   category: string;
+  /** Estado interno: abierto o cerrado. */
   state: string;
   evidence?: boolean;
   evidenceName?: string;
 }
 
 export const TICKET_STATES: Record<string, [string, string]> = {
-  Abierto: ['#e7edf3', '#3d5a73'],
-  Cerrado: ['#eef2e4', '#3f6224'],
+  abierto: ['#e7edf3', '#3d5a73'],
+  cerrado: ['#eef2e4', '#3f6224'],
 };
 
-// Categorías de ticket del backend (valor ↔ etiqueta mostrada).
+// Categorías de ticket del backend (valor → clave de la etiqueta).
 export const TICKET_CATEGORIES: Record<string, string> = {
-  problema_con_recolector: 'Problema con el recolector',
-  problema_con_generador: 'Problema con el generador',
-  material_no_coincide: 'Material distinto',
-  error_en_plataforma: 'Error en la app',
-  otro: 'Otro',
+  problema_con_recolector: 'tickets.categorias.problemaRecolector',
+  problema_con_generador: 'tickets.categorias.problemaGenerador',
+  material_no_coincide: 'tickets.categorias.materialNoCoincide',
+  error_en_plataforma: 'tickets.categorias.errorPlataforma',
+  otro: 'tickets.categorias.otro',
 };
-export const REPORT_CATEGORIES = Object.values(TICKET_CATEGORIES);
-export const ticketCategoryValue = (label: string): string =>
-  Object.keys(TICKET_CATEGORIES).find((k) => TICKET_CATEGORIES[k] === label) ?? 'otro';
+/** Valores de categoría que puede elegir el usuario al reportar un caso. */
+export const REPORT_CATEGORIES = Object.keys(TICKET_CATEGORIES);
 
-export const PAY_OPTIONS = ['Sin pago', 'Yape', 'Efectivo'];
-
+/** Opciones de pago del anuncio: valor (sin_pago o el metodoPago del back) → clave de la etiqueta. */
+export const PAY_OPTIONS: { value: string; label: string }[] = [
+  { value: 'sin_pago', label: 'pagos.opciones.sinPago' },
+  { value: 'yape', label: 'pagos.opciones.yape' },
+  { value: 'efectivo', label: 'pagos.opciones.efectivo' },
+];

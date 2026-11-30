@@ -1,28 +1,28 @@
-<div role="region" aria-label="Notificaciones" class="panel" (keydown.escape)="cerrar.emit()">
+<div role="region" id="panel-notificaciones" aria-labelledby="notificaciones-titulo" class="panel" (keydown.escape)="cerrar.emit()">
   <div class="cabecera">
     <div>
-      <div class="titulo">Notificaciones</div>
-      <div class="subtitulo">{{ sinLeer() }} SIN LEER</div>
+      <h2 class="titulo" id="notificaciones-titulo" tabindex="-1" #titulo>{{ 'notificaciones.titulo' | translate }}</h2>
+      <div class="subtitulo">{{ 'notificaciones.sinLeer' | translate: { n: sinLeer() } }}</div>
     </div>
     <div class="crece"></div>
-    <button type="button" class="flow-button pequeno" (click)="marcarTodas.emit()" [disabled]="sinLeer() === 0">Marcar todas</button>
-    <button type="button" class="flow-button cerrar" aria-label="Cerrar notificaciones" (click)="cerrar.emit()">×</button>
+    <button type="button" class="flow-button pequeno" (click)="marcarTodas.emit()" [disabled]="sinLeer() === 0">{{ 'notificaciones.marcarTodas' | translate }}</button>
+    <button type="button" class="flow-button cerrar" [attr.aria-label]="'notificaciones.cerrar' | translate" (click)="cerrar.emit()">×</button>
   </div>
-  <div class="lista">
+  <ul class="lista" role="list">
     @for (n of notificaciones; track n.id) {
-      <div class="item" [class.no-leida]="!n.read">
-        <div class="punto"></div>
+      <li class="item" [class.no-leida]="!n.read">
+        <div class="punto" aria-hidden="true"></div>
         <div class="cuerpo">
           <div class="fila">
-            <div class="item-titulo">{{ n.title }}</div>
+            <h3 class="item-titulo">@if (!n.read) { <span class="sr-only">{{ 'notificaciones.noLeida' | translate }}: </span> }{{ n.title }}</h3>
             <div class="hora">{{ n.time }}</div>
           </div>
           <div class="texto">{{ n.text }}</div>
           @if (!n.read) {
-            <button type="button" class="flow-button marcar" (click)="marcar.emit(n.id)">Marcar como leída</button>
+            <button type="button" class="flow-button marcar" (click)="marcar.emit(n.id)">{{ 'notificaciones.marcarLeida' | translate }}</button>
           }
         </div>
-      </div>
+      </li>
     }
-  </div>
+  </ul>
 </div>

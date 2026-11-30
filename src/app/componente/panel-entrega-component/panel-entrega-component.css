@@ -12,7 +12,7 @@
   font-family: 'IBM Plex Mono', monospace;
   font-size: 10px;
   letter-spacing: 0.06em;
-  color: #6c7a6e;
+  color: #5d6b5f;
 }
 
 .kg {
@@ -104,12 +104,12 @@
 }
 
 .verificado {
-  color: #4c7a2f;
+  color: #3f6224;
   font-weight: 600;
 }
 
 .cargando {
-  color: #8b9186;
+  color: #5f6a5c;
 }
 
 .reportar {

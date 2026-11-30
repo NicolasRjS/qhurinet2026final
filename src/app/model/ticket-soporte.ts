@@ -3,6 +3,12 @@ export class FaqDTO {
   respuesta: string;
 }
 
+/** GET /support/contact (40-EP6). */
+export class ContactoSoporteDTO {
+  telefono: string;
+  horarioAtencion: string;
+}
+
 export class TicketSoporteDTO {
   id: number;
   categoria: string;

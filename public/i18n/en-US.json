@@ -1,0 +1,770 @@
+{
+  "comun": {
+    "abrirChat": "Open chat",
+    "cerrar": "Close",
+    "cerrarDialogo": "Close dialog",
+    "volver": "Back",
+    "confirmar": "Confirm",
+    "cancelar": "Cancel",
+    "cargando": "Loading…",
+    "minutos": "{{n}} min",
+    "si": "Yes",
+    "no": "No",
+    "guardando": "Saving…"
+  },
+  "idioma": {
+    "etiqueta": "Language"
+  },
+  "titulos": {
+    "login": "Sign in",
+    "registro": "Create account",
+    "verificarCorreo": "Confirm email",
+    "mapa": "Map",
+    "recojos": "Pickups",
+    "publicar": "Post",
+    "publicaciones": "Listings",
+    "chats": "Chats",
+    "perfil": "Profile",
+    "soporte": "Support",
+    "noEncontrada": "Page not found"
+  },
+  "errores": {
+    "400": "Check the information you entered and try again.",
+    "401": "Your session is no longer valid. Please sign in again.",
+    "403": "You don't have permission to do this.",
+    "404": "We couldn't find what you were looking for.",
+    "409": "This action isn't possible right now. Refresh the page and try again.",
+    "413": "The file is too large.",
+    "conexion": "We couldn't reach the server. Check your connection.",
+    "servidor": "The server ran into a problem. Please try again in a few minutes.",
+    "inesperado": "Something unexpected went wrong."
+  },
+  "cuentas": {
+    "ciudadano": {
+      "nombre": "Citizen",
+      "pista": "I collect materials in my area"
+    },
+    "bodega": {
+      "nombre": "Store or business",
+      "pista": "I generate recyclable waste"
+    }
+  },
+  "nav": {
+    "mapa": "MAP",
+    "recojos": "PICKUPS",
+    "chats": "CHATS",
+    "publicar": "POST",
+    "publicaciones": "LISTINGS",
+    "perfil": "PROFILE",
+    "soporte": "SUPPORT"
+  },
+  "cabecera": {
+    "mapa": {
+      "titulo": "Available materials",
+      "meta": "Listings and recycling points · Lima"
+    },
+    "recojos": {
+      "titulo": "My pickups",
+      "meta": "Your pickups this month"
+    },
+    "chats": {
+      "titulo": "Messages",
+      "meta": "Conversations about your deliveries"
+    },
+    "publicar": {
+      "titulo": "Post material",
+      "meta": "Post in under a minute"
+    },
+    "publicaciones": {
+      "titulo": "My listings",
+      "meta": "Your listings this month"
+    },
+    "perfil": {
+      "titulo": "My profile",
+      "meta": "Your details and verification"
+    },
+    "soporte": {
+      "titulo": "Support",
+      "meta": "Average reply 12 min · phone line 24/7"
+    }
+  },
+  "acceso": {
+    "encabezadoLogin": "SIGN IN",
+    "encabezadoRegistro": "CREATE ACCOUNT",
+    "tituloLogin": "Welcome back",
+    "tituloRegistro": "Create your account",
+    "subtituloLogin": "Sign in to see your pickups, listings and messages.",
+    "subtituloRegistro": "Connect with recyclers and waste generators near you in under a minute.",
+    "botonLogin": "Sign in",
+    "botonRegistro": "Create account",
+    "tipoCuenta": "ACCOUNT TYPE",
+    "tipoCuentaAria": "Account type",
+    "entraComoGenerador": "JOINS AS A GENERATOR",
+    "entraComoReciclador": "JOINS AS A RECYCLER",
+    "campos": {
+      "nombre": "Full name",
+      "correo": "Email",
+      "telefono": "Phone",
+      "contrasena": "Password"
+    },
+    "placeholders": {
+      "nombre": "e.g. Marco Quispe Rojas",
+      "correo": "name@domain.com",
+      "contrasena": "At least 8 characters"
+    },
+    "continuaCon": "OR CONTINUE WITH",
+    "proximamenteOauth": "Coming soon: requires setting up the OAuth client",
+    "sinCuenta": "Don't have an account?",
+    "registrate": "Sign up",
+    "conCuenta": "Already have an account?",
+    "iniciaSesion": "Sign in",
+    "errores": {
+      "nombre": "Enter your first and last name.",
+      "correo": "Enter a valid email, like name@domain.com.",
+      "telefono": "The phone number must have 9 digits (Peruvian format).",
+      "contrasenaRegistro": "The password must have at least 8 characters.",
+      "contrasenaLogin": "Enter your password (at least 8 characters).",
+      "cuenta": "Choose an account type to continue.",
+      "credenciales": "Incorrect email or password.",
+      "terminos": "You must accept the Terms and Conditions to create your account."
+    },
+    "avisos": {
+      "sesionVencida": "Your session expired. Please sign in again.",
+      "cuentaCreada": "Account created. We sent you a link to confirm your email; then you can sign in."
+    },
+    "terminosAcepto": "I accept the"
+  },
+  "accesoLayout": {
+    "kicker": "URBAN RECYCLING NETWORK",
+    "lema": "Connects people who generate recyclable waste with people who recycle it.",
+    "punto1": "Post material or collect it on the map with optimized routes.",
+    "punto2": "Coordinate by chat and confirm every delivery with a QR code.",
+    "punto3": "Verified profiles with automatically validated documents.",
+    "pie": "QHURINET · LIMA, PERU",
+    "asideAria": "About QhuriNet"
+  },
+  "topbar": {
+    "buscar": "Search",
+    "notificaciones": "Notifications",
+    "sinLeer": "{{n}} unread",
+    "metaMapa": "{{anuncios}} listings · {{puntos}} recycling points · Lima",
+    "metaEntregas": "{{activos}} active · {{completados}} completed",
+    "metaPerfil": {
+      "generadorVerificado": "Verified generator",
+      "generadorSinVerificar": "Unverified generator",
+      "recicladorVerificado": "Verified recycler",
+      "recicladorSinVerificar": "Unverified recycler"
+    },
+    "metaChats": "{{n}} conversations",
+    "estadoGenerador": "{{n}} ACTIVE LISTINGS",
+    "estadoReciclador": "{{n}} ACTIVE PICKUPS",
+    "buscarAria": "Search this screen",
+    "notificacionesConteo": "Notifications, {{n}} unread"
+  },
+  "sidebar": {
+    "rolAria": "Your role in QhuriNet",
+    "modo": "MODE",
+    "modoReciclador": "REC",
+    "modoGenerador": "GEN",
+    "foto": "Profile photo",
+    "iniciales": "Profile initials"
+  },
+  "notificaciones": {
+    "titulo": "Notifications",
+    "sinLeer": "{{n}} UNREAD",
+    "marcarTodas": "Mark all",
+    "cerrar": "Close notifications",
+    "marcarLeida": "Mark as read",
+    "tituloGenerico": "Notification",
+    "noLeida": "Unread"
+  },
+  "mapa": {
+    "optimizar": "Optimize route",
+    "guardar": "Save route",
+    "rutasGuardadas": "Saved routes",
+    "pines": "Map pins",
+    "trazo": "Active route path",
+    "tu": "YOU",
+    "nuevos": {
+      "kicker": "NEW LISTINGS",
+      "titulo": "Posted in the last 30 min",
+      "sinReclamar": "unclaimed",
+      "ninguno": "No new listings right now"
+    },
+    "leyenda": "Types shown on the map",
+    "leyendaAnuncio": "Material listing · kg",
+    "pinAnuncio": "{{kg}} of {{material}} · {{lugar}}",
+    "pinPunto": "{{tipo}}: {{nombre}}",
+    "reclamar": "Claim",
+    "reclamado": "Claimed",
+    "resultadoPuntos": "{{n}} points found",
+    "resultadoAnuncios": "{{n}} listings found",
+    "vacioPuntos": "We couldn't find any recycling points.",
+    "vacioAnuncios": "We couldn't find any listings.",
+    "vistas": {
+      "anuncios": "Listings",
+      "puntos": "Points"
+    },
+    "filtros": {
+      "cerca": "Near me",
+      "pesado": "20+ kg",
+      "hoy": "Today"
+    },
+    "todos": "All",
+    "paradas": "{{n}} stops",
+    "resumenRuta": "{{paradas}} · {{distancia}} · {{minutos}} min",
+    "avisos": {
+      "sinParadas": "Add stops to optimize the route.",
+      "soloAnuncios": "The route only has listings: the server optimizes recycling points, so their order is kept.",
+      "optimizada": "Route optimized with OSRM: {{distancia}} · {{minutos}} min.",
+      "anunciosAlFinal": "Listings go at the end.",
+      "noOptimizada": "Couldn't optimize: the routing service isn't responding.",
+      "guardada": "Route saved: {{nombre}}",
+      "cargada": "Route loaded: {{nombre}}",
+      "eliminada": "Route deleted: {{nombre}}",
+      "cargadaIncompleta": "Route loaded: {{nombre}}. {{n}} stop(s) are no longer on the map."
+    },
+    "herramientas": "Route tools",
+    "paradaN": "stop {{n}}"
+  },
+  "mapaLista": {
+    "vista": "List view",
+    "filtros": "FILTERS",
+    "tipoPunto": "POINT TYPE",
+    "pruebaOtro": "Try another name or address, or adjust the filters.",
+    "limpiar": "Clear filters",
+    "tituloAnuncios": "Available listings",
+    "tituloPuntos": "Recycling points"
+  },
+  "rutaActiva": {
+    "kicker": "ACTIVE ROUTE",
+    "vacia": "Your route has no stops. Add a point or claim a listing.",
+    "quitar": "Remove stop {{nombre}}",
+    "escanear": "Scan QR"
+  },
+  "puntoDetalle": {
+    "aria": "Recycling point details",
+    "kicker": "RECYCLING POINT",
+    "cerrar": "Close point details",
+    "direccion": "Address",
+    "horario": "Opening hours",
+    "calificacion": "Average rating",
+    "materiales": "ACCEPTED MATERIALS",
+    "agregado": "Added to route",
+    "agregar": "Add to route",
+    "pistaAgregado": "This point is already a stop on your active route.",
+    "pistaAgregar": "Fixed point · no need to claim a listing."
+  },
+  "rutasGuardadas": {
+    "titulo": "Saved routes",
+    "kicker": "SAVED ROUTES",
+    "cerrar": "Close saved routes",
+    "vacio": "You have no saved routes. Plan a route and select Save route.",
+    "meta": "{{n}} stops · {{distancia}} · {{minutos}} min",
+    "cargar": "Load route",
+    "eliminar": "Delete",
+    "cargando": "Loading saved routes…",
+    "confirmar": "Delete this route?",
+    "confirmarAria": "Confirm deleting {{nombre}}",
+    "siEliminar": "Yes, delete",
+    "cargarAria": "Load route {{nombre}}",
+    "eliminarAria": "Delete route {{nombre}}"
+  },
+  "guardarRuta": {
+    "titulo": "Save route",
+    "nombre": "Route name",
+    "placeholder": "e.g. Saturday pickups",
+    "descripcion": "Description (optional)",
+    "confirmar": "Save",
+    "errores": {
+      "nombre": "Enter a name for the route.",
+      "sinParadas": "Add at least one stop before saving.",
+      "sinPuntos": "Add at least one recycling point: saved routes only include points."
+    },
+    "notaAnuncios": "Only the recycling points in the route are saved; claimed listings are not."
+  },
+  "escaner": {
+    "aria": "Confirm delivery",
+    "kicker": "CONFIRM DELIVERY",
+    "texto": "Ask the generator for the delivery code (they see it in the chat for this pickup) and enter it. Confirming records the delivery.",
+    "codigo": "Delivery code",
+    "cerrada": "This delivery is already {{estado}}.",
+    "confirmar": "Confirm delivery",
+    "errores": {
+      "vacio": "Enter the delivery code the generator shows you.",
+      "noCorresponde": "The code doesn't match this delivery. Check the code the generator shows you."
+    }
+  },
+  "valorar": {
+    "kicker": "DELIVERY CONFIRMED",
+    "titulo": "{{kg}} of {{material}} recovered",
+    "pregunta": "How was your experience with {{persona}}?",
+    "registrada": "Delivery recorded with {{persona}}.",
+    "calificarCon": "Rate {{n}}",
+    "comentario": "Comment",
+    "comentarioPlaceholder": "Comment (optional)",
+    "enviar": "Send rating",
+    "despues": "Later",
+    "registradaTexto": "We recorded the delivery. The generator will be able to rate your service.",
+    "listo": "Done",
+    "estrellasAria": "Rating from 1 to 5"
+  },
+  "tablaEntregas": {
+    "pestanasAria": "Delivery status",
+    "pestanas": {
+      "activos": "Active",
+      "completados": "Completed",
+      "cancelados": "Canceled"
+    },
+    "cols": {
+      "cantidad": "QTY",
+      "materialLugar": "MATERIAL / PLACE",
+      "materialPublicado": "MATERIAL / POSTED",
+      "contraparte": "COUNTERPART",
+      "reciclador": "RECYCLER",
+      "ventana": "WINDOW",
+      "estado": "STATUS",
+      "acciones": "Actions"
+    },
+    "vacio": {
+      "activos": "You have no active deliveries.",
+      "completados": "No completed deliveries yet.",
+      "cancelados": "No canceled deliveries."
+    },
+    "prioritaria": "Priority",
+    "valorar": "Rate",
+    "valorarAria": "Rate the recycler",
+    "escanear": "Scan delivery QR",
+    "verAnuncio": "View listing",
+    "accionesDe": "Actions for {{material}} · {{kg}}",
+    "coordinar": "Schedule pickup",
+    "coordinarNota": "Agree on the day and time slot with the generator to confirm it.",
+    "iniciar": "Start trip",
+    "iniciarNota": "Once you start you'll be \"On the way\": the QR code and tracking become available.",
+    "seguir": "Track recycler",
+    "motivo": "Cancellation reason: {{motivo}}",
+    "reprogramar": "Reschedule",
+    "cancelar": "Cancel pickup",
+    "cerrada": "This pickup is already closed.",
+    "quitarPrioridad": "Remove priority",
+    "marcarPrioridad": "Mark as priority",
+    "tablaAria": "Deliveries: {{pestana}}",
+    "verAnuncioDe": "View listing for {{material}} · {{kg}}"
+  },
+  "estados": {
+    "creada": "Created",
+    "coordinada": "Scheduled",
+    "enCamino": "On the way",
+    "completado": "Completed",
+    "reprogramado": "Rescheduled",
+    "cancelado": "Canceled",
+    "esperando": "Waiting",
+    "reclamado": "Claimed"
+  },
+  "accion": {
+    "titulos": {
+      "cancelar": "Cancel pickup",
+      "coordinar": "Schedule pickup",
+      "reprogramar": "Reschedule pickup"
+    },
+    "ventanaActual": "Current window: {{ventana}}",
+    "fechaAcordada": "Agreed date",
+    "nuevaFecha": "New date",
+    "franja": "Time slot",
+    "confirmarCancelar": "Do you want to cancel this pickup? The reason will be shown in the row.",
+    "motivo": "Cancellation reason",
+    "motivoPlaceholder": "Tell us why you need to cancel it",
+    "cerrada": "This pickup is already closed and can't be rescheduled or canceled.",
+    "errores": {
+      "fecha": "Choose a valid date from today on.",
+      "franja": "Choose a time slot.",
+      "motivo": "Enter the reason for canceling."
+    }
+  },
+  "franjas": {
+    "manana": "Morning (8:00 AM–12:00 PM)",
+    "tarde": "Afternoon (12:00 PM–6:00 PM)",
+    "noche": "Evening (6:00 PM–9:00 PM)"
+  },
+  "resumenMes": {
+    "titulo": "THIS MONTH",
+    "kgRecuperados": "kg recovered",
+    "recojos": "pickups",
+    "kgEntregados": "kg delivered",
+    "entregas": "deliveries",
+    "valoracion": "rating",
+    "cumplimiento": "completion",
+    "cargando": "Loading summary…",
+    "materiales": "MATERIALS THIS MONTH",
+    "sinDatos": "No pickups this month yet."
+  },
+  "seguimiento": {
+    "aria": "Recycler tracking",
+    "kicker": "RECYCLER TRACKING",
+    "cerrar": "Close tracking",
+    "destino": "Destination: {{direccion}}",
+    "llegada": "Estimated arrival",
+    "tuDireccion": "Your address",
+    "posicion": "Recycler position",
+    "cargando": "Looking for the recycler's location…",
+    "sinUbicacion": "Waiting for the recycler's location: you'll see it as soon as they share it.",
+    "sinActualizar": "Couldn't update the location. We'll retry in a few seconds.",
+    "enCaminoHora": "On the way · location as of {{hora}}",
+    "nota": "The position updates every 15 seconds while the recycler is on the way."
+  },
+  "publicar": {
+    "titulo": "Post material",
+    "subtitulo": "Recyclers near you will see the listing on the map once you post it.",
+    "tipoMaterial": "MATERIAL TYPE",
+    "tipoMaterialAria": "Material type",
+    "cantidad": "APPROXIMATE QUANTITY",
+    "cantidadSr": "Quantity",
+    "cantidadAria": "Approximate quantity in kilograms",
+    "disponibilidad": "AVAILABILITY",
+    "fecha": "Pickup date",
+    "fechaPlaceholder": "Choose a date",
+    "franja": "Time slot",
+    "direccion": "Pickup address",
+    "distrito": "District",
+    "pago": "PAYMENT (OPTIONAL)",
+    "pagoAria": "Payment",
+    "monto": "Amount",
+    "montoAria": "Payment amount",
+    "nota": "NOTE FOR THE RECYCLER (OPTIONAL)",
+    "notaAria": "Note for the recycler",
+    "notaPlaceholder": "e.g. the boxes are by the side door, ring bell 2.",
+    "sugerencia": {
+      "titulo": "System suggestion: based on {{fuente}}, it looks like {{material}}.",
+      "confianza": "CONFIDENCE {{n}}% · CLASSIFIED WITH AI (GEMINI)",
+      "aceptar": "Accept",
+      "rechazar": "Dismiss",
+      "foto": "the photo",
+      "nota": "the note"
+    },
+    "foto": "PHOTO (OPTIONAL)",
+    "agregarFoto": "Add a photo of the material",
+    "agregar": "Add",
+    "fotoAlt": "Photo of the material",
+    "quitarFoto": "Remove photo",
+    "publicar": "Post listing",
+    "guardarBorrador": "Save draft",
+    "seleccionaMaterial": "Select material",
+    "sinHorario": "NO SCHEDULE",
+    "pistaVisible": "Visible to recyclers in your area",
+    "pistaElige": "Choose a material",
+    "errores": {
+      "cantidad": "Enter the approximate quantity in kilograms.",
+      "cantidadPositiva": "The quantity must be greater than zero.",
+      "material": "Choose a material type.",
+      "materialNoDisponible": "That material isn't available on the server yet.",
+      "fecha": "Choose a valid date from today on.",
+      "direccion": "Enter the pickup address.",
+      "monto": "Enter the payment amount.",
+      "nota": "Error: the note exceeds the {{n}}-character limit."
+    },
+    "borradorGuardado": "Draft saved.",
+    "borradorError": "Couldn't save the draft.",
+    "rapidasAria": "Quick quantities",
+    "abrirCalendario": "Open calendar",
+    "caracteres": "Characters used",
+    "publicando": "Posting…",
+    "fotoNoSubida": "The listing was posted, but the photo could not be uploaded. You can add it from \"View listing\"."
+  },
+  "vistaPrevia": {
+    "ubicacion": "YOUR LOCATION",
+    "ajustar": "Adjust pin",
+    "direccion": "ADDRESS",
+    "escribeDireccion": "Type your pickup address",
+    "titulo": "LISTING PREVIEW"
+  },
+  "chats": {
+    "verAnuncio": "View listing",
+    "escribe": "Write a message",
+    "enviar": "Send",
+    "mensajesAria": "Conversation messages",
+    "tu": "You",
+    "contraparte": "Counterpart",
+    "sinConversacion": "No conversation selected"
+  },
+  "listaChats": {
+    "vacio": "You don't have any conversations yet. They start when a recycler claims a listing."
+  },
+  "panelEntrega": {
+    "kicker": "DELIVERY IN PROGRESS",
+    "dictalo": "Read it to the recycler only when they pick up the material.",
+    "mostrarCodigo": "Show code",
+    "confirmacionQr": "QR confirmation",
+    "teDicta": "The generator reads you their code at pickup.",
+    "ingresarCodigo": "Enter delivery code",
+    "contraparte": "COUNTERPART",
+    "valoracion": "Rating",
+    "entregas": "Deliveries",
+    "verificado": "Verified",
+    "reportar": "Report a problem",
+    "sinValoraciones": "No ratings"
+  },
+  "perfil": {
+    "correo": "Email",
+    "telefono": "Phone",
+    "materiales": "Materials",
+    "visibilidad": "Visibility",
+    "cambiarVisibilidad": "Change visibility",
+    "editar": "Edit profile",
+    "documentos": "Documents",
+    "cerrarSesion": "Sign out",
+    "valoraciones": "Ratings received",
+    "deEntregas": "from {{n}} deliveries",
+    "notaValoracion": "Your average rating is based on the ratings you get for each completed delivery.",
+    "tipoPublicacion": "Listing",
+    "tipoRecojo": "Pickup",
+    "lineaGenerador": "Generator · Lima",
+    "lineaReciclador": "Recycler · Lima",
+    "verificado": "Verified",
+    "sinVerificar": "Not verified",
+    "sinMateriales": "No materials",
+    "activa": "Visible",
+    "oculta": "Hidden",
+    "pistaActivaGenerador": "Your listings appear on the recyclers' map.",
+    "pistaActivaReciclador": "You appear as an available recycler on the map.",
+    "pistaOcultaGenerador": "Your listings are hidden: nobody new can claim them.",
+    "pistaOcultaReciclador": "You're hidden on the map: you won't get new listings."
+  },
+  "metodosPago": {
+    "titulo": "Payment methods",
+    "predeterminado": "Default",
+    "usar": "Use",
+    "agregar": "Add method",
+    "usarAria": "Use {{metodo}} as default"
+  },
+  "metodoPago": {
+    "titulo": "Add payment method",
+    "medio": "METHOD",
+    "medioAria": "Payment method",
+    "efectivoTexto": "Cash payments are agreed in the chat and handed over at pickup.",
+    "predeterminado": "Use as default method",
+    "guardar": "Save method",
+    "errores": {
+      "campo": "Fill in the {{campo}} field.",
+      "tarjeta": "Enter the last 4 digits of the card.",
+      "celular": "Enter a 9-digit mobile number.",
+      "cci": "The CCI must have 20 digits."
+    }
+  },
+  "pagos": {
+    "tipos": {
+      "yape": "Yape",
+      "plin": "Plin",
+      "tarjeta": "Card",
+      "transferencia": "Bank transfer",
+      "efectivo": "Cash"
+    },
+    "sellos": {
+      "yape": "YAPE",
+      "plin": "PLIN",
+      "tarjeta": "VISA",
+      "transferencia": "CCI",
+      "efectivo": "CASH"
+    },
+    "campos": {
+      "celular": "Mobile number",
+      "tarjeta": "Last 4 digits",
+      "cci": "CCI or account number"
+    },
+    "opciones": {
+      "sinPago": "No payment",
+      "yape": "Yape",
+      "efectivo": "Cash"
+    },
+    "enMano": "Paid in person at delivery"
+  },
+  "editarPerfil": {
+    "vistaPrevia": "Photo preview",
+    "cambiarFoto": "Change photo",
+    "nombre": "Name",
+    "descripcion": "Description",
+    "descripcionPlaceholder": "Tell people what you collect, where and when.",
+    "materiales": "Materials you handle",
+    "guardar": "Save changes",
+    "errores": {
+      "nombre": "The name can't be empty.",
+      "telefono": "Enter a 9-digit phone number.",
+      "materiales": "Choose at least one material."
+    }
+  },
+  "documentos": {
+    "aria": "Verification documents",
+    "kicker": "VERIFICATION",
+    "titulo": "My documents",
+    "cols": {
+      "tipo": "TYPE",
+      "documento": "DOCUMENT",
+      "estado": "STATUS",
+      "fecha": "DATE"
+    },
+    "estados": {
+      "aprobado": "Approved",
+      "pendiente": "Pending",
+      "rechazado": "Rejected"
+    },
+    "subirTitulo": "Upload a document",
+    "tipoAria": "Document type",
+    "tipos": {
+      "dni": "ID",
+      "ruc": "RUC",
+      "otro": "Other"
+    },
+    "seleccionar": "Choose file",
+    "pista": "PDF or image · validated automatically",
+    "subir": "Upload document",
+    "nombres": {
+      "dni": "Identity document",
+      "ruc": "Business tax ID (RUC)",
+      "otro": "Other document",
+      "generico": "Document"
+    },
+    "errores": {
+      "archivo": "Choose a file (PDF or image) before uploading."
+    }
+  },
+  "historial": {
+    "titulo": "Activity history",
+    "pdf": "Print or save as PDF",
+    "csv": "Download history as CSV",
+    "cols": {
+      "tipo": "TYPE",
+      "material": "MATERIAL",
+      "contraparte": "COUNTERPART",
+      "fecha": "DATE",
+      "valoracion": "RATING"
+    },
+    "paginador": "History page",
+    "caption": "Activity history: type, material, counterpart, date and rating"
+  },
+  "paginador": {
+    "porPagina": "Items per page",
+    "siguiente": "Next page",
+    "anterior": "Previous page",
+    "primera": "First page",
+    "ultima": "Last page",
+    "rango": "{{desde}} – {{hasta}} of {{total}}",
+    "rangoVacio": "0 of {{total}}"
+  },
+  "verificacion": {
+    "titulo": "Verification",
+    "texto": "{{n}} documents approved. Validation is automatic and gives you priority on new listings.",
+    "ver": "View and upload documents"
+  },
+  "soporte": {
+    "faq": "Frequently asked questions",
+    "extrema": "EMERGENCY",
+    "llamadaTitulo": "Talk to the admin team by phone",
+    "llamadaTexto": "For safety risks, serious breaches or identity theft.",
+    "llamar": "Call now",
+    "disponible": "AVAILABLE 24/7",
+    "sinFaqs": "No frequently asked questions yet.",
+    "sinContacto": "We couldn't load the support phone number. Report your case below."
+  },
+  "reportarCaso": {
+    "titulo": "Report a case",
+    "categoriaAria": "Case category",
+    "texto": "Tell us what happened",
+    "adjuntar": "Attach evidence",
+    "quitar": "Remove evidence",
+    "opcional": "Optional image",
+    "enviar": "Send report",
+    "errores": {
+      "texto": "Tell us what happened before sending the report."
+    },
+    "creado": "Ticket #{{id}} created. We'll get back to you soon."
+  },
+  "misTickets": {
+    "titulo": "My tickets",
+    "estados": {
+      "abierto": "Open",
+      "cerrado": "Closed"
+    },
+    "evidencia": "evidence: {{nombre}}",
+    "adjunta": "attached"
+  },
+  "tickets": {
+    "categorias": {
+      "problemaRecolector": "Problem with the recycler",
+      "problemaGenerador": "Problem with the generator",
+      "materialNoCoincide": "Different material",
+      "errorPlataforma": "App error",
+      "otro": "Other"
+    }
+  },
+  "verificarCorreo": {
+    "titulo": "Email confirmation",
+    "confirmando": "Confirming your account…",
+    "listo": "All set! Your account is active.",
+    "volver": "Back to sign in",
+    "sinToken": "The link doesn't include the confirmation token."
+  },
+  "materiales": {
+    "carton": "Cardboard",
+    "papel": "Paper",
+    "pet": "PET",
+    "vidrio": "Glass",
+    "metal": "Metal",
+    "electronicos": "Electronics",
+    "organico": "Organic",
+    "plastico": "Plastic"
+  },
+  "puntos": {
+    "tipos": {
+      "acopio": "Collection center",
+      "bodega": "Store or shop",
+      "reciclador": "Recycler",
+      "municipal": "Municipal point"
+    }
+  },
+  "formato": {
+    "hoy": "TODAY",
+    "manana": "TMRW",
+    "ayer": "YDAY",
+    "haceDias": "{{n}} D AGO",
+    "porCoordinar": "To be scheduled"
+  },
+  "mapeo": {
+    "publicado": "Posted {{tiempo}}",
+    "sinReclamar": "Unclaimed",
+    "eta": "~{{min}} min"
+  },
+  "a11y": {
+    "saltar": "Skip to content",
+    "navPrincipal": "Main navigation"
+  },
+  "pie": {
+    "navAria": "Legal links",
+    "terminos": "Terms and conditions",
+    "pestanaNueva": "opens in a new tab"
+  },
+  "noEncontrada": {
+    "titulo": "Page not found",
+    "texto": "The address you opened doesn't exist or is no longer available.",
+    "rutaPedida": "Requested address",
+    "irConsola": "Back to the console",
+    "irLogin": "Go to sign in",
+    "marcaAria": "QhuriNet, go to start"
+  },
+  "recojos": {
+    "ubicacion": {
+      "compartiendo": "Sharing your location with the generator while you're on the way.",
+      "sin-permiso": "Allow location access in your browser so the generator can follow your trip.",
+      "no-disponible": "Your browser can't get your location right now; the generator won't see your trip."
+    }
+  },
+  "editarPublicacion": {
+    "kicker": "LISTING",
+    "sinFoto": "No photo",
+    "soloLectura": "This listing was already claimed, collected or canceled: it can only be viewed.",
+    "fotoActualizada": "Photo updated.",
+    "fotoQuitada": "Photo removed.",
+    "errores": {
+      "nota": "The note can't exceed 200 characters.",
+      "foto": "Choose an image (JPG, PNG or WebP)."
+    }
+  }
+}

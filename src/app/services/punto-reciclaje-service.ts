@@ -16,6 +16,10 @@ export class PuntoReciclajeService {
   list(): Observable<PuntoReciclajeDTO[]> {
     return this.http.get<PuntoReciclajeDTO[]>(this.url);
   }
+  /** Detalle actualizado de un punto (20-EP3). */
+  listId(id: number): Observable<PuntoReciclajeDTO> {
+    return this.http.get<PuntoReciclajeDTO>(this.url + '/' + id);
+  }
 
   setList(listaNueva: RecyclingPoint[]): void {
     this.listaCambio.next(listaNueva);
@@ -26,7 +30,8 @@ export class PuntoReciclajeService {
   actualizarLista(): void {
     this.list().subscribe({
       next: (data) => this.setList(data.map((p) => toPoint(p))),
-      error: (err) => console.error('Error actualizando puntos', err),
+      // El mapa carga los puntos con su propio manejo de error; aquí se conserva la lista anterior.
+      error: () => undefined,
     });
   }
 }

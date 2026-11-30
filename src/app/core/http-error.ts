@@ -1,15 +1,32 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { idiomaFormato, t } from './formato';
 
-/** Texto legible para el usuario a partir de un error HTTP del backend ({code, message}). */
+/** Mensaje del front por código HTTP (el back todavía responde en español). */
+const POR_CODIGO: Record<number, string> = {
+  400: 'errores.400',
+  401: 'errores.401',
+  403: 'errores.403',
+  404: 'errores.404',
+  409: 'errores.409',
+  413: 'errores.413',
+};
+
+/**
+ * Texto legible para el usuario a partir de un error HTTP del backend ({code, message}).
+ * En español se muestra el mensaje concreto del back (400, 404, 409); en otro idioma, o si
+ * el back no envía mensaje, se usa el mensaje traducido del front según el código.
+ * 401, 403 y 5xx siempre usan el mensaje amable del front.
+ */
 export function errorMessage(err: unknown): string {
   if (err instanceof HttpErrorResponse || (err && typeof err === 'object' && 'status' in err)) {
     const e = err as HttpErrorResponse;
-    if (e.status === 0) return 'No se pudo conectar con el servidor. Revisa tu conexión.';
+    if (e.status === 0) return t('errores.conexion');
+    if (e.status >= 500) return t('errores.servidor');
     const msg = e.error?.message;
-    if (typeof msg === 'string' && msg) return msg.replace(/^[a-zA-Z]+: /, (m) => m.charAt(0).toUpperCase() + m.slice(1));
-    if (e.status === 403) return 'No tienes permiso para realizar esta acción.';
-    if (e.status === 404) return 'No se encontró el recurso solicitado.';
-    if (e.status >= 500) return 'El servidor tuvo un problema. Inténtalo de nuevo.';
+    const delBack = typeof msg === 'string' && msg ? msg.replace(/^[a-zA-Z]+: /, (m) => m.charAt(0).toUpperCase() + m.slice(1)) : '';
+    if (delBack && ![401, 403].includes(e.status) && idiomaFormato().startsWith('es')) return delBack;
+    const clave = POR_CODIGO[e.status] ?? (e.status >= 400 ? 'errores.400' : '');
+    if (clave) return t(clave);
   }
-  return 'Ocurrió un error inesperado.';
+  return t('errores.inesperado');
 }

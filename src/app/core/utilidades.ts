@@ -1,4 +1,5 @@
 // Funciones de apoyo sin estado (fechas, texto, archivos) usadas por varios componentes.
+import { fechaCorta, hora } from './formato';
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 
@@ -12,17 +13,11 @@ export const isoDate = (d: Date): string => d.getFullYear() + '-' + pad(d.getMon
 /** Fecha de hoy en formato yyyy-MM-dd. */
 export const todayDate = (): string => isoDate(new Date());
 
-/** dd/MM/yyyy a partir de una fecha ISO del backend. */
-export const shortDate = (iso: string): string => {
-  const d = new Date(iso);
-  return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
-};
+/** Fecha corta según el idioma activo (15/01/2030 · 01/15/2030) a partir de una fecha ISO del backend. */
+export const shortDate = (iso: string): string => fechaCorta(iso);
 
-/** HH:mm a partir de una fecha ISO del backend. */
-export const timeOf = (iso: string): string => {
-  const d = new Date(iso);
-  return pad(d.getHours()) + ':' + pad(d.getMinutes());
-};
+/** Hora según el idioma activo (14:05 · 2:05 PM) a partir de una fecha ISO del backend. */
+export const timeOf = (iso: string): string => hora(iso);
 
 /** true si el texto es una fecha real con formato yyyy-MM-dd. */
 export const validDate = (v: string): boolean =>

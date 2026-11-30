@@ -6,10 +6,13 @@ import { MatButton } from '@angular/material/button';
 import { MatFormField } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ACCOUNT_TYPE_LIST, ACCOUNT_TYPES, AccountType, AuthMode, homeFor } from '../../model/account';
 import { AuthRequestDTO, RegistrarUsuarioDTO } from '../../model/usuario';
 import { LoginService } from '../../services/login-service';
 import { errorMessage } from '../../core/http-error';
+import { urlTerminos } from '../../core/enlaces';
+import { IdiomaService } from '../../services/idioma-service';
 
 /** Correo con dominio (alineado con el backend). */
 export function correoValido(control: AbstractControl): ValidationErrors | null {
@@ -35,7 +38,7 @@ export function nombreCompleto(control: AbstractControl): ValidationErrors | nul
   selector: 'app-acceso-component',
   // Angular 22 usa OnPush por defecto; Eager revisa el componente en cada ciclo, como en la referencia (Angular 20).
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ReactiveFormsModule, MatFormField, MatInput, MatButton, MatProgressSpinner],
+  imports: [ReactiveFormsModule, MatFormField, MatInput, MatButton, MatProgressSpinner, TranslatePipe],
   templateUrl: './acceso-component.html',
   styleUrl: './acceso-component.css',
 })
@@ -44,14 +47,18 @@ export class AccesoComponent implements OnInit {
   router: Router = inject(Router);
   route: ActivatedRoute = inject(ActivatedRoute);
   loginService: LoginService = inject(LoginService);
+  translate: TranslateService = inject(TranslateService);
+  idiomaService: IdiomaService = inject(IdiomaService);
 
   mode: AuthMode = 'login';
   form: FormGroup;
   cuenta: AccountType | '' = '';
   readonly cuentas = ACCOUNT_TYPE_LIST;
-  /** Mensajes de validación, visibles después de intentar enviar. */
+  /** Claves de los mensajes de validación, visibles después de intentar enviar. */
   errores: Record<string, string> = {};
+  /** Error del servidor ya traducido. */
   errorServidor = '';
+  /** Clave del aviso (cuenta creada, sesión vencida). */
   aviso = '';
   cargando = false;
 
@@ -69,6 +76,8 @@ export class AccesoComponent implements OnInit {
       email: ['', [Validators.required, correoValido]],
       phone: ['', registro ? [Validators.required, telefonoValido] : []],
       password: ['', [Validators.required, Validators.minLength(8)]],
+      // Solo en el registro: aceptar los Términos y Condiciones es obligatorio (validación del front).
+      terminos: [false, registro ? [Validators.requiredTrue] : []],
     });
     const cuenta = this.route.snapshot.queryParamMap.get('account');
     if (cuenta && cuenta in ACCOUNT_TYPES) this.cuenta = cuenta as AccountType;
@@ -81,18 +90,16 @@ export class AccesoComponent implements OnInit {
     return this.mode === 'register';
   }
   encabezado(): string {
-    return this.esRegistro() ? 'CREAR CUENTA' : 'INICIAR SESIÓN';
+    return this.esRegistro() ? 'acceso.encabezadoRegistro' : 'acceso.encabezadoLogin';
   }
   titulo(): string {
-    return this.esRegistro() ? 'Crea tu cuenta' : 'Bienvenido de vuelta';
+    return this.esRegistro() ? 'acceso.tituloRegistro' : 'acceso.tituloLogin';
   }
   subtitulo(): string {
-    return this.esRegistro()
-      ? 'Conecta con recicladores y generadores de tu zona en menos de un minuto.'
-      : 'Ingresa para ver tus recojos, anuncios y mensajes.';
+    return this.esRegistro() ? 'acceso.subtituloRegistro' : 'acceso.subtituloLogin';
   }
   textoBoton(): string {
-    return this.esRegistro() ? 'Crear cuenta' : 'Entrar';
+    return this.esRegistro() ? 'acceso.botonRegistro' : 'acceso.botonLogin';
   }
 
   elegirCuenta(tipo: AccountType): void {
@@ -105,17 +112,18 @@ export class AccesoComponent implements OnInit {
     this.errorServidor = '';
   }
 
-  /** Traduce los errores de los Validators a los mensajes que ve el usuario. */
+  /** Traduce los errores de los Validators a las claves de los mensajes que ve el usuario. */
   private validar(): Record<string, string> {
     const registro = this.esRegistro();
     const errores: Record<string, string> = {};
-    if (registro && this.form.get('name')!.invalid) errores['name'] = 'Escribe tu nombre y apellidos.';
-    if (this.form.get('email')!.invalid) errores['email'] = 'Ingresa un correo válido, como nombre@dominio.com.';
-    if (registro && this.form.get('phone')!.invalid) errores['phone'] = 'El teléfono debe tener 9 dígitos (formato peruano).';
+    if (registro && this.form.get('name')!.invalid) errores['name'] = 'acceso.errores.nombre';
+    if (this.form.get('email')!.invalid) errores['email'] = 'acceso.errores.correo';
+    if (registro && this.form.get('phone')!.invalid) errores['phone'] = 'acceso.errores.telefono';
     if (this.form.get('password')!.invalid) {
-      errores['password'] = registro ? 'La contraseña debe tener al menos 8 caracteres.' : 'Ingresa tu contraseña (mínimo 8 caracteres).';
+      errores['password'] = registro ? 'acceso.errores.contrasenaRegistro' : 'acceso.errores.contrasenaLogin';
     }
-    if (registro && !this.cuenta) errores['account'] = 'Elige un tipo de cuenta para continuar.';
+    if (registro && !this.cuenta) errores['account'] = 'acceso.errores.cuenta';
+    if (registro && this.form.get('terminos')!.invalid) errores['terminos'] = 'acceso.errores.terminos';
     return errores;
   }
 
@@ -147,7 +155,7 @@ export class AccesoComponent implements OnInit {
       },
       error: (err) => {
         this.cargando = false;
-        this.errorServidor = err?.status === 401 ? 'Correo o contraseña incorrectos.' : errorMessage(err);
+        this.errorServidor = err?.status === 401 ? this.translate.instant('acceso.errores.credenciales') : errorMessage(err);
       },
     });
   }
@@ -164,7 +172,7 @@ export class AccesoComponent implements OnInit {
     this.loginService.register(dto).subscribe({
       next: () => {
         this.cargando = false;
-        this.loginService.aviso = 'Cuenta creada. Te enviamos un enlace para confirmar tu correo; después podrás iniciar sesión.';
+        this.loginService.aviso = 'acceso.avisos.cuentaCreada';
         this.router.navigate(['/login']);
       },
       error: (err) => {
@@ -172,6 +180,11 @@ export class AccesoComponent implements OnInit {
         this.errorServidor = errorMessage(err);
       },
     });
+  }
+
+  /** Términos y Condiciones de la landing en el idioma activo. */
+  terminos(): string {
+    return urlTerminos(this.idiomaService.idioma);
   }
 
   cambiarA(path: 'login' | 'registro'): void {

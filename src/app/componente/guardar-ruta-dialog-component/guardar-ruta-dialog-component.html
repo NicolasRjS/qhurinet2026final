@@ -1,10 +1,13 @@
 <div class="flow-overlay">
-  <form class="flow-dialog" [formGroup]="form" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-label="Guardar ruta" (keydown.escape)="cerrar.emit()" (ngSubmit)="confirmar()">
-    <div class="cabecera"><span class="titulo">Guardar ruta</span><button type="button" class="flow-button" aria-label="Cerrar diálogo" (click)="cerrar.emit()">×</button></div>
-    <div class="resumen">{{ resumen }}</div>
-    <label class="etiqueta">Nombre de la ruta<input class="flow-field" aria-label="Nombre de la ruta" formControlName="nombre" (input)="error = ''" maxlength="60" placeholder="Ej. Recojos del sábado" /></label>
-    <label class="etiqueta">Descripción (opcional)<textarea class="flow-field" aria-label="Descripción (opcional)" formControlName="descripcion" maxlength="240" rows="3"></textarea></label>
-    @if (error) { <div role="alert" class="error">{{ error }}</div> }
-    <div class="botones"><button type="submit" class="flow-button flow-primary">Confirmar guardado</button><button type="button" class="flow-button" (click)="cerrar.emit()">Volver</button></div>
+  <div class="flow-dialog" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-labelledby="guardar-ruta-titulo" aria-describedby="guardar-ruta-resumen" (keydown.escape)="cerrar.emit()">
+  <form class="formulario-dialogo" [formGroup]="form" (ngSubmit)="confirmar()">
+    <div class="cabecera"><h2 class="titulo" id="guardar-ruta-titulo">{{ 'guardarRuta.titulo' | translate }}</h2><button type="button" class="flow-button" [attr.aria-label]="'comun.cerrarDialogo' | translate" (click)="cerrar.emit()">×</button></div>
+    <div class="resumen" id="guardar-ruta-resumen">{{ resumen }}</div>
+    @if (conAnuncios) { <div class="nota" role="note">{{ 'guardarRuta.notaAnuncios' | translate }}</div> }
+    <label class="etiqueta">{{ 'guardarRuta.nombre' | translate }}<input class="flow-field" [attr.aria-invalid]="!!error" [attr.aria-describedby]="error ? 'guardar-ruta-error' : null" formControlName="nombre" (input)="error = ''" maxlength="60" [placeholder]="'guardarRuta.placeholder' | translate" /></label>
+    <label class="etiqueta">{{ 'guardarRuta.descripcion' | translate }}<textarea class="flow-field" formControlName="descripcion" maxlength="240" rows="3"></textarea></label>
+    @if (error) { <div role="alert" id="guardar-ruta-error" class="error">{{ error | translate }}</div> }
+    <div class="botones"><button type="submit" class="flow-button flow-primary" [disabled]="guardando" [attr.aria-busy]="guardando">{{ (guardando ? 'comun.guardando' : 'guardarRuta.confirmar') | translate }}</button><button type="button" class="flow-button" (click)="cerrar.emit()">{{ 'comun.volver' | translate }}</button></div>
   </form>
+  </div>
 </div>

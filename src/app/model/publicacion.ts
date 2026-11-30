@@ -37,6 +37,27 @@ export class CrearPublicacionDTO {
   metodoPago?: string | null;
 }
 
+/** Cuerpo de PUT /publications/{id} (solo publicaciones disponibles). */
+export class EditarPublicacionDTO {
+  cantidad: number;
+  descripcion: string;
+  direccion: string;
+  fechaDisponibilidad: string;
+  franjaHoraria: string;
+  montoPago: number | null;
+  metodoPago: string | null;
+  categoriaMaterialId: number;
+  unidadMedida: string;
+  distrito: string;
+  latitud: number | null;
+  longitud: number | null;
+}
+
+/** Respuesta de POST /publications/{id}/photo. */
+export class FotoPublicacionDTO {
+  fotoUrl: string;
+}
+
 export class MiPublicacionDTO {
   id: number;
   cantidad: number;

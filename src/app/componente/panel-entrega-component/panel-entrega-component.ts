@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Delivery } from '../../model/delivery';
 import { Contraparte } from '../../model/chat';
 
@@ -7,7 +8,7 @@ import { Contraparte } from '../../model/chat';
   selector: 'app-panel-entrega-component',
   // Angular 22 usa OnPush por defecto; Eager revisa el componente en cada ciclo, como en la referencia (Angular 20).
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [],
+  imports: [TranslatePipe],
   templateUrl: './panel-entrega-component.html',
   styleUrl: './panel-entrega-component.css',
 })

@@ -1,6 +1,8 @@
 import { RouteLocation } from '../model/ad';
 import { optimizeStops, routeStats, validStops } from './ruta';
 import { kgLabel, stateTab, toPickup, windowLabel } from './mappers';
+import { configurarFormato } from './formato';
+import { traductorDe } from '../testing/test-config';
 
 // Cálculo local de la ruta (sin servicios externos) y conversiones de datos.
 describe('ruta local', () => {
@@ -29,12 +31,25 @@ describe('ruta local', () => {
 });
 
 describe('mappers', () => {
+  beforeEach(() => configurarFormato('es-419', traductorDe('es-419')));
+  afterEach(() => configurarFormato('es-419', traductorDe('es-419')));
+
   it('windowLabel muestra HOY / MAÑ / fecha corta', () => {
     const hoy = new Date(2030, 0, 10);
     expect(windowLabel('2030-01-10', 'tarde', hoy)).toBe('HOY 12:00–18:00');
     expect(windowLabel('2030-01-11', 'manana', hoy)).toBe('MAÑ 08:00–12:00');
     expect(windowLabel('2030-01-15', null, hoy)).toBe('15/01');
     expect(windowLabel(null, null, hoy)).toBe('Por coordinar');
+  });
+
+  it('windowLabel en inglés usa sus palabras y la hora de 12 h', () => {
+    configurarFormato('en-US', traductorDe('en-US'));
+    const hoy = new Date(2030, 0, 10);
+    expect(windowLabel('2030-01-10', 'tarde', hoy)).toBe('TODAY 12:00 PM–6:00 PM');
+    expect(windowLabel('2030-01-15', null, hoy)).toBe('01/15');
+    expect(windowLabel('2030-01-07', null, hoy)).toBe('3 D AGO');
+    expect(windowLabel(null, null, hoy)).toBe('To be scheduled');
+    expect(kgLabel(1250.5, 'kg')).toBe('1,250.5 kg');
   });
 
   it('toPickup traduce el estado del backend y arma la fila', () => {

@@ -35,7 +35,7 @@ export class LoginService {
   private http: HttpClient = inject(HttpClient);
   private router: Router = inject(Router);
   private url = environment.apiUrl + '/auth';
-  /** Aviso para la pantalla de acceso (cuenta creada, sesión vencida). */
+  /** Clave del aviso para la pantalla de acceso (cuenta creada, sesión vencida). */
   aviso = '';
 
   /** Login (END-02). Guarda la sesión y emite el rol con el que se entra. */
@@ -94,7 +94,7 @@ export class LoginService {
     const had = localStorage.getItem(TOKEN_KEY) !== null;
     this.logout();
     if (had) {
-      this.aviso = 'Tu sesión venció. Inicia sesión de nuevo.';
+      this.aviso = 'acceso.avisos.sesionVencida';
       this.router.navigate(['/login']);
     }
   }

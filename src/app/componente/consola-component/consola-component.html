@@ -1,8 +1,12 @@
+<a class="saltar" href="#contenido" (click)="saltar($event)">{{ 'a11y.saltar' | translate }}</a>
 <div class="console">
   <app-sidebar-component />
 
   <div class="main">
     <app-topbar-component />
-    <router-outlet />
+    <main id="contenido" tabindex="-1" class="contenido">
+      <router-outlet />
+    </main>
+    <app-pie-component />
   </div>
 </div>

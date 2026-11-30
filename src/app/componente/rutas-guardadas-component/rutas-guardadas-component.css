@@ -4,6 +4,17 @@
   justify-content: space-between;
 }
 
+.error {
+  font-size: 12px;
+  color: #9a4a34;
+}
+
+.pregunta {
+  font-size: 12px;
+  font-weight: 600;
+  align-self: center;
+}
+
 .vacio {
   font-size: 13px;
   line-height: 1.5;

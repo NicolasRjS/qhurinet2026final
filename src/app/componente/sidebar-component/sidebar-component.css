@@ -10,6 +10,8 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  /* En pantallas bajas el contenido se desplaza dentro del riel (no se sale del fondo oscuro). */
+  overflow-y: auto;
 }
 
 .nav {
@@ -84,7 +86,7 @@
 .mode-top {
   font-size: 8px;
   font-family: 'IBM Plex Mono', monospace;
-  color: #6f8674;
+  color: #8fa392;
 }
 
 .mode-val {
@@ -112,4 +114,28 @@
   justify-content: center;
   font-weight: 700;
   font-size: 14px;
+}
+
+/* Tablet y móvil: barra de navegación horizontal fija arriba (con desplazamiento lateral). */
+@media (max-width: 900px) {
+  .rail {
+    width: 100%;
+    height: auto;
+    z-index: 30;
+    flex-direction: row;
+    padding: 8px 12px;
+    gap: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .nav {
+    flex-direction: row;
+    width: auto;
+  }
+
+  .spacer,
+  .mode {
+    display: none;
+  }
 }

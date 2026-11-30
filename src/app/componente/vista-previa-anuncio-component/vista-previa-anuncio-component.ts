@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { IconoComponent } from '../icono-component/icono-component';
 
 /** Columna derecha de Publicar: ubicación de recojo y vista previa del anuncio. */
@@ -6,7 +7,7 @@ import { IconoComponent } from '../icono-component/icono-component';
   selector: 'app-vista-previa-anuncio-component',
   // Angular 22 usa OnPush por defecto; Eager revisa el componente en cada ciclo, como en la referencia (Angular 20).
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [IconoComponent],
+  imports: [IconoComponent, TranslatePipe],
   templateUrl: './vista-previa-anuncio-component.html',
   styleUrl: './vista-previa-anuncio-component.css',
 })

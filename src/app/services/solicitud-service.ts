@@ -2,7 +2,8 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, Subject } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { CodigoQrDTO, DetalleSolicitudDTO, MiSolicitudDTO, SeguimientoDTO, SolicitudDTO } from '../model/solicitud';
+import { CodigoQrDTO, DetalleSolicitudDTO, MiSolicitudDTO, SeguimientoDTO, SolicitudDTO, UbicacionDTO } from '../model/solicitud';
+import { errorMessage } from '../core/http-error';
 import { Delivery } from '../model/delivery';
 import { toPickup } from '../core/mappers';
 
@@ -15,6 +16,7 @@ export class SolicitudService {
   private url = environment.apiUrl + '/collection-requests';
   private http: HttpClient = inject(HttpClient);
   private listaCambio = new Subject<Delivery[]>();
+  private errorCambio = new Subject<string>();
 
   list(): Observable<MiSolicitudDTO[]> {
     return this.http.get<MiSolicitudDTO[]>(this.url);
@@ -56,6 +58,10 @@ export class SolicitudService {
   tracking(id: number): Observable<SeguimientoDTO> {
     return this.http.get<SeguimientoDTO>(this.url + '/' + id + '/tracking');
   }
+  /** El reciclador en camino envía su posición (24-EP3); el back guarda solo la última. */
+  actualizarUbicacion(id: number, ubicacion: UbicacionDTO): Observable<unknown> {
+    return this.http.put(this.url + '/' + id + '/location', ubicacion);
+  }
 
   setList(listaNueva: Delivery[]): void {
     this.listaCambio.next(listaNueva); // envía la nueva lista a los suscriptores
@@ -63,10 +69,14 @@ export class SolicitudService {
   getListaCambio(): Observable<Delivery[]> {
     return this.listaCambio.asObservable();
   }
+  /** Mensaje (ya traducido) cuando no se pudo cargar la lista. */
+  getErrorCambio(): Observable<string> {
+    return this.errorCambio.asObservable();
+  }
   actualizarLista(): void {
     this.list().subscribe({
       next: (data) => this.setList(data.map(toPickup)),
-      error: (err) => console.error('Error actualizando recojos', err),
+      error: (err) => this.errorCambio.next(errorMessage(err)),
     });
   }
 }

@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Observable, of, throwError } from 'rxjs';
+import { map, Observable, of, throwError } from 'rxjs';
 import { AuthResponseDTO, RegistrarUsuarioDTO, UsuarioDTO } from '../model/usuario';
 import { ActualizarPerfilDTO, MetodoPagoUsuarioDTO, PerfilUsuarioDTO } from '../model/perfil-usuario';
 import { CategoriaMaterialDTO } from '../model/categoria-material';
@@ -11,6 +11,9 @@ import { CrearTicketDTO, FaqDTO, TicketSoporteDTO } from '../model/ticket-soport
 import { DocumentoVerificacionDTO } from '../model/documento';
 import { PuntoReciclajeDTO } from '../model/punto-reciclaje';
 import { HistorialDTO, ReporteMaterialDTO } from '../model/reporte';
+import { CrearRutaDTO, RutaDTO, RutaResumenDTO } from '../model/ruta';
+import { EditarPublicacionDTO } from '../model/publicacion';
+import { UbicacionDTO } from '../model/solicitud';
 
 const fail = (status: number, message: string) => throwError(() => new HttpErrorResponse({ status, error: { code: 'ERR', message } }));
 const iso = (d: string) => d + 'T10:00:00';
@@ -46,6 +49,12 @@ export class FakeApi {
   ];
   tickets$: TicketSoporteDTO[] = [];
   calls: string[] = [];
+  /** Rutas guardadas del reciclador (POST/GET/DELETE /routes). */
+  rutas: RutaDTO[] = [];
+  /** Última ubicación enviada por solicitud (PUT /location); sin ella, /tracking responde 409. */
+  ubicaciones: Record<number, UbicacionDTO> = {};
+  /** Contacto de soporte; null simula «no configurado» (el back responde 5xx). */
+  contacto$: { telefono: string; horarioAtencion: string } | null = { telefono: '+51 1 700 1234', horarioAtencion: 'Lunes a domingo, 24 horas' };
   /** Peticiones recibidas («GET /users/me»), para comprobar qué llamó cada pantalla. */
   log: string[] = [];
   private nextId = 100;
@@ -91,9 +100,42 @@ export class FakeApi {
       tiempoEstimadoMin: 26,
     });
   }
+  point(id: number) { return this.points().pipe(map((l) => l.find((p) => p.id === id) ?? null)); }
+  createRoute(b: CrearRutaDTO) {
+    if (!b.nombre?.trim()) return fail(400, 'nombre: es obligatorio');
+    if (!b.paradas?.length) return fail(400, 'paradas: la ruta debe tener al menos una parada');
+    const ruta: RutaDTO = { id: this.nextId++, nombre: b.nombre.trim(), descripcion: b.descripcion, fechaRuta: b.fechaRuta, distanciaTotalKm: b.distanciaTotalKm, tiempoEstimadoMin: b.tiempoEstimadoMin, fechaCreacion: iso('2030-01-01'), paradas: b.paradas };
+    this.rutas = [ruta, ...this.rutas];
+    return of(ruta);
+  }
+  routes() { return of<RutaResumenDTO[]>(this.rutas.map((r) => ({ id: r.id, nombre: r.nombre, descripcion: r.descripcion, distanciaTotalKm: r.distanciaTotalKm, tiempoEstimadoMin: r.tiempoEstimadoMin, totalParadas: r.paradas.length }))); }
+  route(id: number) { const r = this.rutas.find((x) => x.id === id); return r ? of(r) : fail(404, 'Ruta no encontrada'); }
+  deleteRoute(id: number) { if (!this.rutas.some((x) => x.id === id)) return fail(404, 'Ruta no encontrada'); this.rutas = this.rutas.filter((x) => x.id !== id); return of(null); }
   points() { return of<PuntoReciclajeDTO[]>([{ id: 1, nombre: 'Punto Verde', tipo: 'acopio', direccion: 'Jr. Prueba 1', distrito: 'Lince', latitud: -12.08, longitud: -77.03, horarioAtencion: '8-18', calificacionPromedio: 4.2, materiales: [{ id: 1, nombre: 'cartón', unidadMedidaDefault: 'kg' }] }]); }
 
   publications() { return of(this.pubs.filter((p) => p.estado === 'disponible')); }
+  updatePublication(id: number, b: EditarPublicacionDTO) {
+    const p = this.pubs.find((x) => x.id === id);
+    if (!p) return fail(404, 'Publicación no encontrada');
+    if (p.estado !== 'disponible') return fail(409, 'Solo se puede editar una publicación disponible');
+    Object.assign(p, { cantidad: b.cantidad, descripcion: b.descripcion, direccion: b.direccion, fechaDisponibilidad: b.fechaDisponibilidad, franjaHoraria: b.franjaHoraria, distrito: b.distrito });
+    this.calls.push('updatePublication:' + id);
+    return of(p);
+  }
+  uploadPhoto(id: number) {
+    const p = this.pubs.find((x) => x.id === id);
+    const fotoUrl = '/api/v1/files/fotos_publicaciones--00000000-0000-0000-0000-00000000000' + (id % 10) + '.jpg';
+    if (p) p.fotoUrl = fotoUrl;
+    this.calls.push('uploadPhoto:' + id);
+    return of({ fotoUrl });
+  }
+  deletePhoto(id: number) {
+    const p = this.pubs.find((x) => x.id === id);
+    if (p) p.fotoUrl = null;
+    this.calls.push('deletePhoto:' + id);
+    return of(null);
+  }
+  file() { return of(new Blob(['img'], { type: 'image/jpeg' })); }
   publication(id: number) { const p = this.pubs.find((x) => x.id === id); return p ? of(p) : fail(404, 'No existe'); }
   myPublications() { return of(this.mine); }
   createPublication(b: CrearPublicacionDTO) {
@@ -133,7 +175,16 @@ export class FakeApi {
     r.estado = 'ejecutada'; return of(this.sol(r));
   }
   rate(id: number, n: number) { this.calls.push('rate:' + id + ':' + n); return of({}); }
-  tracking(id: number) { return of({ solicitudId: id, estado: 'en_camino', recolector: 'Marco', destino: 'x', minutosEstimados: 7, latitudActual: null, longitudActual: null }); }
+  tracking(id: number) {
+    const u = this.ubicaciones[id];
+    if (!u) return fail(409, 'No hay una ubicación reciente del recolector');
+    return of({ solicitudId: id, estado: 'en_camino', recolector: 'Marco', destino: 'Av. Prueba 1', latitudDestino: -12.1, longitudDestino: -77.05, minutosEstimados: 7, latitudActual: u.latitud, longitudActual: u.longitud, fechaActualizacion: iso('2030-01-01') });
+  }
+  updateLocation(id: number, u: UbicacionDTO) {
+    if (this.find(id)?.estado !== 'en_camino') return fail(409, 'La recolección no está en camino');
+    this.ubicaciones[id] = u;
+    return of(null);
+  }
 
   messages(id: number) { return of(this.messagesBy[id] ?? []); }
   sendMessage(id: number, contenido: string) {
@@ -142,8 +193,10 @@ export class FakeApi {
     return of(m);
   }
   notifications() { return of([...this.notifs]); }
+  unreadCount() { return of({ cantidad: this.notifs.filter((n) => !n.leida).length }); }
   readNotification(id: number) { this.notifs = this.notifs.map((n) => (n.id === id ? { ...n, leida: true } : n)); return of({}); }
   readAllNotifications() { this.notifs = this.notifs.map((n) => ({ ...n, leida: true })); return of({}); }
+  contact() { return this.contacto$ ? of(this.contacto$) : fail(500, 'Contacto de soporte no configurado'); }
   faqs() { return of<FaqDTO[]>([{ pregunta: '¿Cómo reclamo?', respuesta: 'Con el botón Reclamar.' }]); }
   tickets() { return of([...this.tickets$]); }
   createTicket(b: CrearTicketDTO) {

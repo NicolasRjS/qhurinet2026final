@@ -39,12 +39,23 @@ export class CodigoQrDTO {
   qrValidado: boolean;
 }
 
+/** GET /collection-requests/{id}/tracking (409 si el recolector aún no envía su ubicación). */
 export class SeguimientoDTO {
   solicitudId: number;
   estado: string;
+  fechaCoordinada?: string | null;
   recolector: string;
   destino: string;
+  latitudDestino?: number | null;
+  longitudDestino?: number | null;
   minutosEstimados: number | null;
   latitudActual: number | null;
   longitudActual: number | null;
+  fechaActualizacion?: string | null;
+}
+
+/** Cuerpo de PUT /collection-requests/{id}/location (lo envía el reciclador en camino). */
+export class UbicacionDTO {
+  latitud: number;
+  longitud: number;
 }

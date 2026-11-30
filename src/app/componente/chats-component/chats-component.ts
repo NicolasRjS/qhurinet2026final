@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit } from '@
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { Delivery } from '../../model/delivery';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { Delivery, estadoClave } from '../../model/delivery';
 import { Contraparte, Thread } from '../../model/chat';
 import { Mensaje } from '../../model/mensaje';
 import { LoginService } from '../../services/login-service';
@@ -12,9 +13,11 @@ import { MensajeService } from '../../services/mensaje-service';
 import { PerfilService } from '../../services/perfil-service';
 import { NotificacionService } from '../../services/notificacion-service';
 import { RutaService } from '../../services/ruta-service';
+import { IdiomaService } from '../../services/idioma-service';
 import { canScan } from '../../core/entregas';
 import { initials, timeOf } from '../../core/utilidades';
 import { errorMessage } from '../../core/http-error';
+import { numero } from '../../core/formato';
 import { ListaChatsComponent } from '../lista-chats-component/lista-chats-component';
 import { PanelEntregaComponent } from '../panel-entrega-component/panel-entrega-component';
 import { EscanerDialogComponent } from '../escaner-dialog-component/escaner-dialog-component';
@@ -26,7 +29,7 @@ import { ValorarDialogComponent } from '../valorar-dialog-component/valorar-dial
   selector: 'app-chats-component',
   // Angular 22 usa OnPush por defecto; Eager revisa el componente en cada ciclo, como en la referencia (Angular 20).
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ReactiveFormsModule, ListaChatsComponent, PanelEntregaComponent, EscanerDialogComponent, SeguimientoDialogComponent, ValorarDialogComponent],
+  imports: [ReactiveFormsModule, ListaChatsComponent, PanelEntregaComponent, EscanerDialogComponent, SeguimientoDialogComponent, ValorarDialogComponent, TranslatePipe],
   templateUrl: './chats-component.html',
   styleUrl: './chats-component.css',
 })
@@ -38,6 +41,8 @@ export class ChatsComponent implements OnInit, OnDestroy {
   perfilService: PerfilService = inject(PerfilService);
   notificacionService: NotificacionService = inject(NotificacionService);
   rutaService: RutaService = inject(RutaService);
+  idiomaService: IdiomaService = inject(IdiomaService);
+  translate: TranslateService = inject(TranslateService);
   fb: FormBuilder = inject(FormBuilder);
   router: Router = inject(Router);
   route: ActivatedRoute = inject(ActivatedRoute);
@@ -51,6 +56,8 @@ export class ChatsComponent implements OnInit, OnDestroy {
   contraparte: Contraparte | null = null;
   codigo = '';
   error = '';
+  /** Evita enviar dos veces el mismo mensaje. */
+  enviando = false;
   form: FormGroup = this.fb.group({ texto: [''] });
 
   entregaEscaner: Delivery | null = null;
@@ -66,6 +73,11 @@ export class ChatsComponent implements OnInit, OnDestroy {
     if (thread && /^t\d+$/.test(thread)) this.hiloPedido = thread;
     const fuente = this.esGenerador ? this.publicacionService.getListaCambio() : this.solicitudService.getListaCambio();
     this.suscripcion = fuente.subscribe((data) => this.actualizarHilos(data));
+    // Kilos, materiales, horas y la reputación se vuelven a armar con el idioma nuevo.
+    this.suscripcion.add(this.idiomaService.getIdiomaCambio().subscribe(() => {
+      this.recargarEntregas();
+      this.cargarConversacion();
+    }));
     this.recargarEntregas();
   }
 
@@ -85,7 +97,7 @@ export class ChatsComponent implements OnInit, OnDestroy {
       .filter((r) => !!r.requestId && !!r.thread)
       .map((r) => ({
         id: r.thread, requestId: r.requestId!, name: r.person, initials: initials(r.person),
-        time: '', preview: r.state, tag: (r.kg + ' · ' + r.material).toUpperCase(),
+        time: '', preview: this.translate.instant(estadoClave(r.state)), tag: (r.kg + ' · ' + r.material).toUpperCase(),
       }));
     const actual = this.hiloPedido || this.hiloActivo?.id || '';
     this.hiloPedido = '';
@@ -121,9 +133,9 @@ export class ChatsComponent implements OnInit, OnDestroy {
           next: (r) => {
             if (this.hiloActivo?.requestId !== hilo.requestId) return;
             this.contraparte = {
-              rating: r.calificacionPromedio != null ? Number(r.calificacionPromedio).toFixed(1) : 'Sin valoraciones',
-              deliveries: String(r.totalEntregas ?? 0),
-              verified: r.verificado ? 'Sí' : 'No',
+              rating: r.calificacionPromedio != null ? numero(r.calificacionPromedio, 1, 1) : this.translate.instant('panelEntrega.sinValoraciones'),
+              deliveries: numero(r.totalEntregas ?? 0, 0),
+              verified: this.translate.instant(r.verificado ? 'comun.si' : 'comun.no'),
             };
           },
           error: () => (this.contraparte = null),
@@ -147,15 +159,26 @@ export class ChatsComponent implements OnInit, OnDestroy {
   enviar(): void {
     const texto = String(this.form.value.texto ?? '').trim();
     const hilo = this.hiloActivo;
-    if (!texto || !hilo) return;
+    if (!texto || !hilo || this.enviando) return;
     this.error = '';
+    this.enviando = true;
     this.mensajeService.insert(hilo.requestId, texto.slice(0, 500)).subscribe({
       next: () => {
+        this.enviando = false;
         this.form.reset({ texto: '' });
         this.cargarMensajes();
       },
-      error: (e) => (this.error = errorMessage(e)),
+      error: (e) => {
+        this.enviando = false;
+        this.error = errorMessage(e);
+      },
     });
+  }
+
+  /** «Ver anuncio»: el generador va a sus anuncios; el reciclador, al mapa con el lugar buscado. */
+  verAnuncio(): void {
+    if (this.esGenerador) this.router.navigate(['/app', 'publicaciones']);
+    else this.router.navigate(['/app', 'mapa'], { queryParams: { q: this.entrega?.place ?? '' } });
   }
 
   subtitulo(): string {

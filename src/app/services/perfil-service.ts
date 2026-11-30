@@ -42,7 +42,8 @@ export class PerfilService {
   actualizarPerfil(): void {
     this.me().subscribe({
       next: (data) => this.setPerfil(data),
-      error: (err) => console.error('Error actualizando perfil', err),
+      // Si falla, las pantallas siguen con el último perfil recibido (el 401 lo maneja el interceptor).
+      error: () => undefined,
     });
   }
 }

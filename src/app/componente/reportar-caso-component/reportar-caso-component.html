@@ -1,20 +1,20 @@
-<form [formGroup]="form" (ngSubmit)="enviar()">
-  <div class="titulo">Reportar un caso</div>
-  <div role="radiogroup" aria-label="Categoría del caso" class="categorias">
+<form [formGroup]="form" (ngSubmit)="enviar()" aria-labelledby="reportar-titulo" [attr.aria-busy]="enviando">
+  <h2 class="titulo" id="reportar-titulo">{{ 'reportarCaso.titulo' | translate }}</h2>
+  <div role="radiogroup" [attr.aria-label]="'reportarCaso.categoriaAria' | translate" class="categorias">
     @for (c of categorias; track c) {
-      <button type="button" role="radio" class="categoria" [class.activa]="categoria === c" [attr.aria-checked]="categoria === c" (click)="categoria = c">{{ c }}</button>
+      <button type="button" role="radio" class="categoria" [class.activa]="categoria === c" [attr.aria-checked]="categoria === c" (click)="categoria = c">{{ etiquetas[c] | translate }}</button>
     }
   </div>
-  <textarea aria-label="Cuéntanos qué pasó" placeholder="Cuéntanos qué pasó" formControlName="texto" (input)="error = ''" maxlength="500" class="texto"></textarea>
+  <textarea [attr.aria-label]="'reportarCaso.texto' | translate" [attr.aria-invalid]="!!error" [attr.aria-describedby]="error ? 'reportar-error' : null" [placeholder]="'reportarCaso.texto' | translate" formControlName="texto" (input)="error = ''" maxlength="500" class="texto"></textarea>
   <div class="evidencia">
-    <label class="flow-button adjuntar">Adjuntar evidencia<input type="file" accept="image/*" aria-label="Adjuntar evidencia" (change)="onArchivo($event)" class="oculto" /></label>
+    <label class="flow-button adjuntar">{{ 'reportarCaso.adjuntar' | translate }}<input type="file" accept="image/*" [attr.aria-label]="'reportarCaso.adjuntar' | translate" (change)="onArchivo($event)" class="oculto" /></label>
     @if (nombreArchivo) {
-      <div class="archivo"><span class="archivo-nombre">{{ nombreArchivo }}</span><button type="button" aria-label="Quitar evidencia" class="quitar" (click)="quitarArchivo()">×</button></div>
+      <div class="archivo"><span class="archivo-nombre" role="status">{{ nombreArchivo }}</span><button type="button" [attr.aria-label]="'reportarCaso.quitar' | translate" class="quitar" (click)="quitarArchivo()">×</button></div>
     } @else {
-      <div class="pista">Imagen opcional</div>
+      <div class="pista">{{ 'reportarCaso.opcional' | translate }}</div>
     }
   </div>
-  @if (error) { <div role="alert" class="error">{{ error }}</div> }
+  @if (error) { <div role="alert" id="reportar-error" class="error">{{ error }}</div> }
   @if (aviso) { <div role="status" class="aviso">{{ aviso }}</div> }
-  <button type="submit" class="enviar">Enviar reporte</button>
+  <button type="submit" class="enviar" [disabled]="enviando">{{ 'reportarCaso.enviar' | translate }}</button>
 </form>

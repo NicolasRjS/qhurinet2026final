@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, Output } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { A11yModule } from '@angular/cdk/a11y';
-import { Delivery } from '../../model/delivery';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { Delivery, estadoClave } from '../../model/delivery';
 import { SolicitudService } from '../../services/solicitud-service';
 import { canScan, isClosed } from '../../core/entregas';
 import { errorMessage } from '../../core/http-error';
@@ -14,7 +15,7 @@ import { errorMessage } from '../../core/http-error';
   selector: 'app-escaner-dialog-component',
   // Angular 22 usa OnPush por defecto; Eager revisa el componente en cada ciclo, como en la referencia (Angular 20).
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ReactiveFormsModule, A11yModule],
+  imports: [ReactiveFormsModule, A11yModule, TranslatePipe],
   templateUrl: './escaner-dialog-component.html',
   styleUrl: './escaner-dialog-component.css',
 })
@@ -26,9 +27,13 @@ export class EscanerDialogComponent {
 
   fb: FormBuilder = inject(FormBuilder);
   solicitudService: SolicitudService = inject(SolicitudService);
+  translate: TranslateService = inject(TranslateService);
+  readonly estadoClave = estadoClave;
 
   form: FormGroup = this.fb.group({ codigo: [''] });
   error = '';
+  /** Evita el doble envío mientras se valida el código. */
+  enviando = false;
 
   bloqueada(): boolean {
     return isClosed(this.entrega);
@@ -40,18 +45,22 @@ export class EscanerDialogComponent {
 
   confirmar(): void {
     const row = this.entrega;
-    if (!row.requestId || !canScan(row)) return;
+    if (!row.requestId || !canScan(row) || this.enviando) return;
     // El back emite un UUID en minúsculas y lo compara sensible a mayúsculas: se envía en minúsculas.
     const codigo = String(this.form.value.codigo ?? '').trim().toLowerCase();
     if (!codigo) {
-      this.error = 'Ingresa el código de entrega que te muestra el generador.';
+      this.error = this.translate.instant('escaner.errores.vacio');
       return;
     }
     const id = row.requestId;
+    this.enviando = true;
     this.solicitudService.validateQr(id, codigo).subscribe({
       next: () => {
         this.solicitudService.confirm(id, codigo).subscribe({
-          next: () => this.confirmado.emit(row),
+          next: () => {
+            this.enviando = false;
+            this.confirmado.emit(row);
+          },
           error: (e) => this.mostrarError(e),
         });
       },
@@ -60,9 +69,10 @@ export class EscanerDialogComponent {
   }
 
   private mostrarError(e: unknown): void {
+    this.enviando = false;
     const status = (e as { status?: number })?.status;
     this.error = status === 409 || status === 400
-      ? 'El código no corresponde a esta entrega. Revisa el código que muestra el generador.'
+      ? this.translate.instant('escaner.errores.noCorresponde')
       : errorMessage(e);
   }
 }

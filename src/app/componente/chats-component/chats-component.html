@@ -1,19 +1,20 @@
 <app-lista-chats-component [hilos]="hilos" [activo]="hiloActivo?.id ?? ''" (seleccionar)="seleccionar($event)" />
 
-<div class="conversacion">
+<section class="conversacion" aria-labelledby="chat-nombre">
   <div class="cabecera">
-    <div class="avatar">{{ hiloActivo?.initials }}</div>
+    <div class="avatar" aria-hidden="true">{{ hiloActivo?.initials }}</div>
     <div class="titulo">
-      <div class="nombre">{{ hiloActivo?.name }}</div>
+      <h2 class="nombre" id="chat-nombre">{{ hiloActivo?.name || ('chats.sinConversacion' | translate) }}</h2>
       <div class="subtitulo">{{ subtitulo() }}</div>
     </div>
-    <div class="ver-anuncio">Ver anuncio</div>
+    @if (hiloActivo) { <button type="button" class="ver-anuncio" (click)="verAnuncio()">{{ 'chats.verAnuncio' | translate }}</button> }
   </div>
 
-  <div class="mensajes">
-    <div class="hoy">HOY</div>
+  <div class="mensajes" role="log" aria-live="polite" [attr.aria-label]="'chats.mensajesAria' | translate">
+    <div class="hoy">{{ 'formato.hoy' | translate }}</div>
     @for (msg of mensajes; track msg.id) {
       <div class="mensaje" [class.mio]="msg.mio">
+        <span class="sr-only">{{ (msg.mio ? 'chats.tu' : 'chats.contraparte') | translate }}: </span>
         <div class="texto">{{ msg.texto }}</div>
         <div class="hora">{{ msg.hora }}</div>
       </div>
@@ -22,10 +23,10 @@
   </div>
 
   <form class="redactar" [formGroup]="form" (ngSubmit)="enviar()">
-    <input type="text" placeholder="Escribe un mensaje" aria-label="Escribe un mensaje" formControlName="texto" class="campo" />
-    <button type="submit" class="enviar">Enviar</button>
+    <input type="text" [placeholder]="'chats.escribe' | translate" [attr.aria-label]="'chats.escribe' | translate" formControlName="texto" class="campo" maxlength="500" autocomplete="off" />
+    <button type="submit" class="enviar" [disabled]="enviando || !hiloActivo">{{ 'chats.enviar' | translate }}</button>
   </form>
-</div>
+</section>
 
 <app-panel-entrega-component
   [entrega]="entrega" [contraparte]="contraparte" [puedeSeguir]="puedeSeguir()" [puedeMostrarCodigo]="puedeMostrarCodigo()"

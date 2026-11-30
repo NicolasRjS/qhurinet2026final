@@ -1,10 +1,10 @@
-<div class="titulo">Mis tickets</div>
-<div class="lista">
+<h2 class="titulo" id="mis-tickets-titulo">{{ 'misTickets.titulo' | translate }}</h2>
+<div class="lista" role="list" aria-labelledby="mis-tickets-titulo" aria-live="polite">
   @for (t of tickets; track t.id) {
-    <div class="ticket" data-ticket>
+    <div class="ticket" role="listitem" data-ticket>
       <div class="id">{{ t.id }}</div>
       <div class="cuerpo"><div class="asunto">{{ t.title }}</div><div class="meta">{{ meta(t) }}</div></div>
-      <div class="estado" [style.background]="colores(t)[0]" [style.color]="colores(t)[1]">{{ t.state }}</div>
+      <div class="estado" [style.background]="colores(t)[0]" [style.color]="colores(t)[1]">{{ ('misTickets.estados.' + t.state) | translate }}</div>
     </div>
   }
 </div>

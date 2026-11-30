@@ -137,6 +137,7 @@ describe('AccesoComponent', () => {
     expect(msgs).toContain('El teléfono debe tener 9 dígitos (formato peruano).');
     expect(msgs).toContain('La contraseña debe tener al menos 8 caracteres.');
     expect(msgs).toContain('Elige un tipo de cuenta para continuar.');
+    expect(msgs).toContain('Debes aceptar los Términos y Condiciones para crear tu cuenta.');
   });
 
   it('registro válido crea la cuenta, deja el aviso y lleva a /login', () => {
@@ -146,9 +147,10 @@ describe('AccesoComponent', () => {
     type('input[type="email"]', 'ana@demo.pe');
     type('input[type="tel"]', '+51 987 654 321');
     type('input[type="password"]', 'clave1234');
+    click(q('#acceso-terminos'));
     click(q('.submit-button'));
     expect(navigate).toHaveBeenCalledWith(['/login']);
-    expect(TestBed.inject(LoginService).aviso).toContain('confirmar tu correo');
+    expect(TestBed.inject(LoginService).aviso).toBe('acceso.avisos.cuentaCreada');
   });
 
   it('registro con un correo repetido muestra el error del servidor', () => {
@@ -158,6 +160,7 @@ describe('AccesoComponent', () => {
     type('input[type="email"]', 'repetido@qhurinet.pe');
     type('input[type="tel"]', '987654321');
     type('input[type="password"]', 'clave1234');
+    click(q('#acceso-terminos'));
     click(q('.submit-button'));
     expect(alerts().join(' ')).toContain('ya está registrado');
   });

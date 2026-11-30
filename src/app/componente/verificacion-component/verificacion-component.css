@@ -19,6 +19,9 @@
 }
 
 .lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -49,7 +52,7 @@
 .estado {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 10px;
-  color: #8a6a1f;
+  color: #7a5c18;
 }
 
 .aprobado .punto {
@@ -57,7 +60,7 @@
 }
 
 .aprobado .estado {
-  color: #4c7a2f;
+  color: #3f6224;
 }
 
 .ver {

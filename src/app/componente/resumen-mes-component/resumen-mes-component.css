@@ -15,7 +15,7 @@
   font-family: 'IBM Plex Mono', monospace;
   font-size: 10px;
   letter-spacing: 0.06em;
-  color: #6c7a6e;
+  color: #5d6b5f;
 }
 
 .cifras {
@@ -68,4 +68,8 @@
 
 .barra-relleno {
   height: 100%;
+}
+
+.cap.error {
+  color: #9a4a34;
 }

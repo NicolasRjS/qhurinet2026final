@@ -55,9 +55,13 @@
   font-size: 13px;
 }
 
+.vacio-aviso {
+  display: none;
+}
+
 .aviso {
   font-size: 11px;
-  color: #4c7a2f;
+  color: #3f6224;
   line-height: 1.5;
 }
 
@@ -155,4 +159,12 @@
   width: 17px;
   height: 17px;
   color: #16281f;
+}
+
+@media (max-width: 600px) {
+  :host {
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
 }

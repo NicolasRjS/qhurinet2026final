@@ -16,16 +16,17 @@ export class RecyclingPoint {
   materials: string[];
 }
 
+/** `label` es la clave del diccionario con el nombre del tipo de punto. */
 export const POINT_TYPES: Record<PointTypeKey, { label: string }> = {
-  acopio: { label: 'Centro de acopio' },
-  bodega: { label: 'Comercio o bodega' },
-  reciclador: { label: 'Reciclador' },
-  municipal: { label: 'Punto municipal' },
+  acopio: { label: 'puntos.tipos.acopio' },
+  bodega: { label: 'puntos.tipos.bodega' },
+  reciclador: { label: 'puntos.tipos.reciclador' },
+  municipal: { label: 'puntos.tipos.municipal' },
 };
 
 export const POINT_TYPE_KEYS = Object.keys(POINT_TYPES) as PointTypeKey[];
 
-/** Punto de reciclaje tal como se dibuja en la lista, los pines y el detalle. */
+/** Punto de reciclaje tal como se dibuja en la lista, los pines y el detalle (textos ya traducidos). */
 export class PuntoMapa extends RecyclingPoint {
   typeLabel: string;
   pinLabel: string;

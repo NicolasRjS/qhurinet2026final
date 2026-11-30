@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AnuncioMapa, ChipFiltro } from '../../model/ad';
 import { PuntoMapa } from '../../model/point';
 import { IconoComponent } from '../icono-component/icono-component';
@@ -8,7 +9,7 @@ import { IconoComponent } from '../icono-component/icono-component';
   selector: 'app-mapa-lista-component',
   // Angular 22 usa OnPush por defecto; Eager revisa el componente en cada ciclo, como en la referencia (Angular 20).
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [IconoComponent],
+  imports: [IconoComponent, TranslatePipe],
   templateUrl: './mapa-lista-component.html',
   styleUrl: './mapa-lista-component.css',
 })

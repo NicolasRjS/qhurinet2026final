@@ -62,6 +62,22 @@ describe('PublicarComponent', () => {
     expect(c.form.value.address).toBe('');
   });
 
+  it('con foto, la sube a la publicación recién creada (POST /publications/{id}/photo)', () => {
+    llenar();
+    (c as unknown as { photoFile: File }).photoFile = new File(['x'], 'caja.jpg', { type: 'image/jpeg' });
+    c.publishAd();
+    expect(api.calls).toContain('createPublication');
+    expect(api.log.some((l) => /^POST \/publications\/\d+\/photo$/.test(l))).toBeTrue();
+    expect(navigate).toHaveBeenCalledWith(['/app', 'publicaciones']);
+  });
+
+  it('un doble clic en Publicar crea una sola publicación', () => {
+    llenar();
+    c.publishing = true;
+    c.publishAd();
+    expect(api.calls).not.toContain('createPublication');
+  });
+
   it('una publicación admite un único material (el chip elegido reemplaza al anterior)', () => {
     c.toggleMat('pet');
     c.toggleMat('vidrio');
@@ -77,7 +93,7 @@ describe('PublicarComponent', () => {
 
   it('un pago con método exige monto', () => {
     llenar();
-    c.selectPay('Yape');
+    c.selectPay('yape');
     c.publishAd();
     expect(c.errores['amount']).toContain('monto');
   });
