@@ -7,8 +7,35 @@ import { errorMessage } from '../core/http-error';
 
 export type { RutaOptimizadaDTO } from '../model/ruta';
 
-/** Origen de la ruta: el back exige coordenadas reales. Se usa el centro de Lima. */
-export const ORIGEN_RUTA = { latitudOrigen: -12.0464, longitudOrigen: -77.0428 };
+/** Origen de la ruta en el back (latitud/longitud reales). */
+export class OrigenRuta {
+  latitudOrigen: number;
+  longitudOrigen: number;
+}
+
+/** Origen de respaldo cuando no se puede leer la ubicación del reciclador: el centro de Lima. */
+export const ORIGEN_RUTA: OrigenRuta = { latitudOrigen: -12.0464, longitudOrigen: -77.0428 };
+
+/** El back ordena de 2 a 10 puntos de reciclaje (RutaRecoleccionServiceImpl.PARADAS_MIN/MAX). */
+export const PUNTOS_MIN_OPTIMIZAR = 2;
+export const PUNTOS_MAX_OPTIMIZAR = 10;
+
+/** Recuadro de Lima Metropolitana: fuera de él la ubicación del navegador no sirve de origen. */
+const LIMA = { minLat: -12.55, maxLat: -11.7, minLng: -77.25, maxLng: -76.6 };
+
+/** true si la posición está dentro de Lima Metropolitana. */
+export const enLima = (latitud: number, longitud: number): boolean =>
+  latitud >= LIMA.minLat &&
+  latitud <= LIMA.maxLat &&
+  longitud >= LIMA.minLng &&
+  longitud <= LIMA.maxLng;
+
+/** Distancia y tiempo que calculó OSRM para un orden de paradas concreto. */
+export class RutaOsrm {
+  stops: string[];
+  distanciaKm: number;
+  minutos: number;
+}
 
 /**
  * Ruta de trabajo del reciclador. Las paradas de la ruta activa viven en memoria mientras dura la
@@ -26,10 +53,19 @@ export class RutaService {
   stops: string[] = [];
   /** La ruta se siembra una sola vez con los anuncios ya reclamados. */
   seeded = false;
+  /** Km y minutos de OSRM de la última optimización. Solo valen mientras `stops` siga en ese orden. */
+  osrm: RutaOsrm | null = null;
 
-  /** Ordena los puntos con OSRM. El back solo acepta ids de puntos de reciclaje. */
-  optimizar(puntosIds: number[]): Observable<RutaOptimizadaDTO> {
-    return this.http.post<RutaOptimizadaDTO>(this.url + '/optimize', { ...ORIGEN_RUTA, puntosIds });
+  /** Ordena los puntos con OSRM desde `origen`. El back solo acepta ids de puntos de reciclaje. */
+  optimizar(puntosIds: number[], origen: OrigenRuta = ORIGEN_RUTA): Observable<RutaOptimizadaDTO> {
+    return this.http.post<RutaOptimizadaDTO>(this.url + '/optimize', { ...origen, puntosIds });
+  }
+
+  /** Km y minutos de OSRM si la ruta activa sigue exactamente en el orden optimizado; si no, null. */
+  osrmVigente(): RutaOsrm | null {
+    const o = this.osrm;
+    if (!o || o.stops.length !== this.stops.length) return null;
+    return o.stops.every((id, i) => id === this.stops[i]) ? o : null;
   }
 
   // ---- Rutas guardadas (US 21, 22 y 23-EP3)
@@ -71,5 +107,6 @@ export class RutaService {
   reset(): void {
     this.stops = [];
     this.seeded = false;
+    this.osrm = null;
   }
 }

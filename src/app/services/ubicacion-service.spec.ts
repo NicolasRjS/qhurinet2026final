@@ -52,4 +52,18 @@ describe('UbicacionService', () => {
     expect(navigator.geolocation.clearWatch).toHaveBeenCalledWith(7);
     expect(service.estado).toBe('inactiva');
   });
+
+  it('posicionActual lee una vez la posición (redondeada a 6 decimales) o emite null si no hay permiso', () => {
+    const leer = spyOn(navigator.geolocation, 'getCurrentPosition').and.callFake((ok) =>
+      ok({ coords: { latitude: -12.12345678, longitude: -77.03123456 } } as GeolocationPosition),
+    );
+    let posicion: { latitud: number; longitud: number } | null | undefined;
+    service.posicionActual().subscribe((p) => (posicion = p));
+    expect(posicion).toEqual({ latitud: -12.123457, longitud: -77.031235 });
+    leer.and.callFake((_ok, err) =>
+      err?.({ code: 1, PERMISSION_DENIED: 1 } as GeolocationPositionError),
+    );
+    service.posicionActual().subscribe((p) => (posicion = p));
+    expect(posicion).toBeNull();
+  });
 });

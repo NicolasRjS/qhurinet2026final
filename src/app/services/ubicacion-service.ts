@@ -29,6 +29,29 @@ export class UbicacionService {
     return this.estadoCambio.asObservable();
   }
 
+  /**
+   * Lee una sola vez la posición del navegador (con su permiso), por ejemplo para el origen de la ruta.
+   * Emite null si el navegador no tiene geolocalización, el usuario no da permiso o tarda demasiado.
+   */
+  posicionActual(): Observable<{ latitud: number; longitud: number } | null> {
+    return new Observable((obs) => {
+      const geo = typeof navigator !== 'undefined' ? navigator.geolocation : undefined;
+      const fin = (valor: { latitud: number; longitud: number } | null) => {
+        obs.next(valor);
+        obs.complete();
+      };
+      if (!geo) {
+        fin(null);
+        return;
+      }
+      geo.getCurrentPosition(
+        (pos) => fin({ latitud: Number(pos.coords.latitude.toFixed(6)), longitud: Number(pos.coords.longitude.toFixed(6)) }),
+        () => fin(null),
+        { enableHighAccuracy: false, maximumAge: 60000, timeout: 8000 },
+      );
+    });
+  }
+
   /** Empieza a vigilar los recojos del reciclador (lo llama la consola al entrar). */
   vigilar(): void {
     if (this.suscripcion) return;

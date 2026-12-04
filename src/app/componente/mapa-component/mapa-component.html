@@ -20,7 +20,7 @@
     </svg>
 
     <div class="herramientas" role="toolbar" [attr.aria-label]="'mapa.herramientas' | translate">
-      <button type="button" class="flow-button pequeno" (click)="optimizeRoute()" [attr.aria-pressed]="optimized">{{ 'mapa.optimizar' | translate }}</button>
+      <button type="button" class="flow-button pequeno" (click)="optimizeRoute()" [disabled]="optimizando" [attr.aria-pressed]="optimized" [attr.aria-busy]="optimizando">{{ 'mapa.optimizar' | translate }}</button>
       <button type="button" class="flow-button pequeno" (click)="guardarAbierto = true">{{ 'mapa.guardar' | translate }}</button>
       <button type="button" class="flow-button pequeno" (click)="openSaved()" [attr.aria-expanded]="savedPanel" data-abrir-rutas>{{ 'mapa.rutasGuardadas' | translate }}</button>
     </div>

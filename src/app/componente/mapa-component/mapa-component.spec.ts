@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { FakeApi } from '../../testing/fake-api';
 import { login, routeWith, testProviders } from '../../testing/test-config';
-import { RutaService } from '../../services/ruta-service';
+import { ORIGEN_RUTA, RutaService } from '../../services/ruta-service';
 import { BusquedaService } from '../../services/busqueda-service';
 import { EscanerDialogComponent } from '../escaner-dialog-component/escaner-dialog-component';
 import { GuardarRutaDialogComponent } from '../guardar-ruta-dialog-component/guardar-ruta-dialog-component';
@@ -31,6 +31,12 @@ describe('MapaComponent', () => {
   }
 
   const pickup = (pubId: number) => c.pickups.find((p) => p.publicationId === pubId);
+
+  const abrirGuardar = (): GuardarRutaDialogComponent => {
+    c.guardarAbierto = true;
+    fixture.detectChanges();
+    return fixture.debugElement.query(By.directive(GuardarRutaDialogComponent)).componentInstance as GuardarRutaDialogComponent;
+  };
 
   it('arranca con los anuncios ya reclamados (a1, a2) en la ruta de trabajo', () => {
     setup();
@@ -75,14 +81,95 @@ describe('MapaComponent', () => {
     expect(ruta.stops).not.toContain('p1');
   });
 
+  /** Simula la geolocalización del navegador: una posición o el usuario negando el permiso. */
+  const ubicacion = (pos: { lat: number; lng: number } | null) =>
+    spyOn(navigator.geolocation, 'getCurrentPosition').and.callFake((ok, err) => {
+      if (pos) ok({ coords: { latitude: pos.lat, longitude: pos.lng } } as GeolocationPosition);
+      else err?.({ code: 1, PERMISSION_DENIED: 1 } as GeolocationPositionError);
+    });
+
   it('optimizar la ruta llama al back (OSRM) y usa su orden para los puntos', () => {
     setup();
+    ubicacion(null);
     ruta.stops = ['p1', 'p2', 'a1'];
     c.optimizeRoute();
     expect(api.log).toContain('POST /routes/optimize');
     expect(c.optimized).toBeTrue();
+    expect(c.optimizando).toBeFalse();
     expect(c.routeNotice).toContain('OSRM');
     expect(ruta.stops).toEqual(['p2', 'p1', 'a1']); // el back devuelve el orden invertido en la FakeApi
+  });
+
+  it('optimizar usa la ubicación del reciclador como origen si está en Lima', () => {
+    setup();
+    ubicacion({ lat: -12.1, lng: -77.03 });
+    const optimizar = spyOn(ruta, 'optimizar').and.callThrough();
+    ruta.stops = ['p1', 'p2'];
+    c.optimizeRoute();
+    expect(optimizar).toHaveBeenCalledWith([1, 2], { latitudOrigen: -12.1, longitudOrigen: -77.03 });
+    expect(c.routeNotice).toContain('Desde tu ubicación');
+  });
+
+  it('sin permiso de ubicación o fuera de Lima, el origen es el centro de Lima', () => {
+    setup();
+    ubicacion({ lat: 40.4, lng: -3.7 });
+    const optimizar = spyOn(ruta, 'optimizar').and.callThrough();
+    ruta.stops = ['p1', 'p2'];
+    c.optimizeRoute();
+    expect(optimizar).toHaveBeenCalledWith([1, 2], ORIGEN_RUTA);
+    expect(c.routeNotice).toContain('centro de Lima');
+  });
+
+  it('con solo puntos, el panel y la ruta guardada usan los km y minutos de OSRM', () => {
+    setup();
+    ubicacion(null);
+    ruta.stops = ['p1', 'p2'];
+    c.optimizeRoute();
+    expect(c.stats.distance).toBe(14.43);
+    expect(c.stats.minutes).toBe(26);
+    const dialogo = abrirGuardar();
+    dialogo.form.setValue({ nombre: 'OSRM', descripcion: '' });
+    dialogo.confirmar();
+    expect(api.rutas[0].distanciaTotalKm).toBe(14.43);
+    expect(api.rutas[0].tiempoEstimadoMin).toBe(26);
+    // Si la ruta cambia, ya no vale el cálculo de OSRM: vuelve la estimación local.
+    c.addToRoute('a3');
+    expect(c.stats.distance).not.toBe(14.43);
+  });
+
+  it('con anuncios en la ruta se mantiene la estimación local (OSRM solo ordena puntos)', () => {
+    setup();
+    ubicacion(null);
+    ruta.stops = ['p1', 'p2', 'a1'];
+    c.optimizeRoute();
+    expect(ruta.osrm).toBeNull();
+    expect(c.stats.distance).not.toBe(14.43);
+  });
+
+  it('con un solo punto o más de 10 no llama al back y explica el motivo', () => {
+    setup();
+    ruta.stops = ['p1', 'a1'];
+    c.optimizeRoute();
+    expect(c.routeNotice).toContain('un solo punto');
+    ruta.stops = Array.from({ length: 11 }, (_, i) => 'p' + (i + 1));
+    c.optimizeRoute();
+    expect(c.routeNotice).toContain('hasta 10 puntos');
+    expect(api.log).not.toContain('POST /routes/optimize');
+  });
+
+  it('si el back rechaza la ruta muestra su motivo; si OSRM no responde, lo avisa', () => {
+    setup();
+    ubicacion(null);
+    ruta.stops = ['p1', 'p2'];
+    const optimizar = spyOn(ruta, 'optimizar').and.returnValue(
+      throwError(() => new HttpErrorResponse({ status: 404, error: { code: 'NOT_FOUND', message: 'Punto de reciclaje no encontrado' } })),
+    );
+    c.optimizeRoute();
+    expect(c.routeNotice).toBe('Punto de reciclaje no encontrado');
+    optimizar.and.returnValue(throwError(() => new HttpErrorResponse({ status: 503 })));
+    c.optimizeRoute();
+    expect(c.routeNotice).toContain('no responde');
+    expect(c.optimizando).toBeFalse();
   });
 
   it('optimizar sin puntos de reciclaje no llama al back y lo avisa', () => {
@@ -112,12 +199,6 @@ describe('MapaComponent', () => {
     c.toggleLegend('acopio');
     expect(c.pointPins.length).toBe(1);
   });
-
-  const abrirGuardar = (): GuardarRutaDialogComponent => {
-    c.guardarAbierto = true;
-    fixture.detectChanges();
-    return fixture.debugElement.query(By.directive(GuardarRutaDialogComponent)).componentInstance as GuardarRutaDialogComponent;
-  };
 
   it('guardar (POST /routes), listar (GET), reutilizar (GET /{id}) y eliminar (DELETE) una ruta contra el back', () => {
     setup();

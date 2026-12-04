@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { catchError, forkJoin, map, of, Subscription } from 'rxjs';
+import { catchError, forkJoin, map, of, Subscription, switchMap } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AdView, AnuncioMapa, ChipFiltro, ParadaRuta, ROUTE_ORIGIN, RouteLocation, RutaGuardadaVista } from '../../model/ad';
 import { RutaDTO, RutaResumenDTO } from '../../model/ruta';
@@ -15,7 +15,8 @@ import { SolicitudService } from '../../services/solicitud-service';
 import { PuntoReciclajeService } from '../../services/punto-reciclaje-service';
 import { NotificacionService } from '../../services/notificacion-service';
 import { BusquedaService } from '../../services/busqueda-service';
-import { RutaService } from '../../services/ruta-service';
+import { enLima, ORIGEN_RUTA, OrigenRuta, PUNTOS_MAX_OPTIMIZAR, PUNTOS_MIN_OPTIMIZAR, RutaService } from '../../services/ruta-service';
+import { UbicacionService } from '../../services/ubicacion-service';
 import { IdiomaService } from '../../services/idioma-service';
 import { ACTIVE_STATES, toAd, toLocation, toPickup, toPoint } from '../../core/mappers';
 import { locOf, routeStats, RouteStats, validStops } from '../../core/ruta';
@@ -54,6 +55,7 @@ export class MapaComponent implements OnInit, OnDestroy {
   notificacionService: NotificacionService = inject(NotificacionService);
   busquedaService: BusquedaService = inject(BusquedaService);
   rutaService: RutaService = inject(RutaService);
+  ubicacionService: UbicacionService = inject(UbicacionService);
   idiomaService: IdiomaService = inject(IdiomaService);
   translate: TranslateService = inject(TranslateService);
   router: Router = inject(Router);
@@ -77,6 +79,8 @@ export class MapaComponent implements OnInit, OnDestroy {
 
   // ---- Ruta
   optimized = false;
+  /** Esperando la ubicación del navegador y la respuesta de OSRM (evita pedirlo dos veces). */
+  optimizando = false;
   loadedRoute: number | null = null;
   routeNotice = '';
   savedPanel = false;
@@ -334,6 +338,11 @@ export class MapaComponent implements OnInit, OnDestroy {
 
     // Ruta
     this.stats = routeStats(this.locations, stops);
+    // Recién optimizada con OSRM (solo puntos): se muestran y se guardan sus km y minutos por calles.
+    const osrm = this.rutaService.osrmVigente();
+    if (osrm) {
+      this.stats = { ...this.stats, distance: osrm.distanciaKm, distanceLabel: distancia(osrm.distanciaKm), minutes: osrm.minutos };
+    }
     this.paradas = this.stats.stops.map((p, i) => ({ ...p, number: i + 1 }));
     this.routeTrace = [ROUTE_ORIGIN, ...this.stats.stops].map((p) => p.x + ',' + p.y).join(' ');
     this.rutasGuardadas = this.rutasResumen.map((r) => ({
@@ -486,9 +495,11 @@ export class MapaComponent implements OnInit, OnDestroy {
 
   /**
    * Ordena los puntos de reciclaje con OSRM (POST /routes/optimize). El back no optimiza anuncios:
-   * esas paradas se mantienen al final, en su orden.
+   * esas paradas se mantienen al final, en su orden. El origen es la ubicación del reciclador si da
+   * permiso y está en Lima; si no, el centro de Lima.
    */
   optimizeRoute(): void {
+    if (this.optimizando) return;
     const paradas = this.rutaService.stops;
     if (!paradas.length) {
       this.routeNotice = this.t('mapa.avisos.sinParadas');
@@ -503,20 +514,51 @@ export class MapaComponent implements OnInit, OnDestroy {
       this.refrescar();
       return;
     }
-    this.rutaService.optimizar(puntos).subscribe({
-      next: (r) => {
-        const orden = [...r.paradas].sort((a, b) => a.orden - b.orden).map((p) => 'p' + p.puntoReciclajeId);
-        this.rutaService.stops = [...orden, ...anuncios];
-        this.optimized = true;
-        this.routeNotice = this.t('mapa.avisos.optimizada', { distancia: distancia(r.distanciaTotalKm), minutos: r.tiempoEstimadoMin })
-          + (anuncios.length ? ' ' + this.t('mapa.avisos.anunciosAlFinal') : '');
-        this.refrescar();
-      },
-      error: () => {
-        this.routeNotice = this.t('mapa.avisos.noOptimizada');
-        this.refrescar();
-      },
-    });
+    // El back ordena de 2 a 10 puntos: fuera de ese rango se avisa sin llamarlo.
+    if (puntos.length < PUNTOS_MIN_OPTIMIZAR) {
+      this.routeNotice = this.t('mapa.avisos.unSoloPunto');
+      this.refrescar();
+      return;
+    }
+    if (puntos.length > PUNTOS_MAX_OPTIMIZAR) {
+      this.routeNotice = this.t('mapa.avisos.demasiadosPuntos', { max: PUNTOS_MAX_OPTIMIZAR });
+      this.refrescar();
+      return;
+    }
+    this.optimizando = true;
+    this.routeNotice = this.t('mapa.avisos.calculando');
+    this.refrescar();
+    this.ubicacionService
+      .posicionActual()
+      .pipe(
+        switchMap((pos) => {
+          const propia = !!pos && enLima(pos.latitud, pos.longitud);
+          const origen: OrigenRuta = propia ? { latitudOrigen: pos!.latitud, longitudOrigen: pos!.longitud } : ORIGEN_RUTA;
+          return this.rutaService.optimizar(puntos, origen).pipe(map((r) => ({ r, propia })));
+        }),
+      )
+      .subscribe({
+        next: ({ r, propia }) => {
+          const orden = [...r.paradas].sort((a, b) => a.orden - b.orden).map((p) => 'p' + p.puntoReciclajeId);
+          this.rutaService.stops = [...orden, ...anuncios];
+          // Los km y minutos de OSRM solo cubren los puntos: con anuncios se mantiene el cálculo local.
+          this.rutaService.osrm = anuncios.length
+            ? null
+            : { stops: [...orden], distanciaKm: Number(r.distanciaTotalKm), minutos: Number(r.tiempoEstimadoMin) };
+          this.optimized = true;
+          this.optimizando = false;
+          this.routeNotice = this.t('mapa.avisos.optimizada', { distancia: distancia(r.distanciaTotalKm), minutos: r.tiempoEstimadoMin })
+            + ' ' + this.t(propia ? 'mapa.avisos.desdeUbicacion' : 'mapa.avisos.desdeCentro')
+            + (anuncios.length ? ' ' + this.t('mapa.avisos.anunciosAlFinal') : '');
+          this.refrescar();
+        },
+        error: (err) => {
+          this.optimizando = false;
+          // 400/404: el back explica el problema (por ejemplo, un punto que ya no existe). 5xx: OSRM no responde.
+          this.routeNotice = err?.status === 400 || err?.status === 404 ? errorMessage(err) : this.t('mapa.avisos.noOptimizada');
+          this.refrescar();
+        },
+      });
   }
 
   /** Ids de los puntos de reciclaje de la ruta activa, en orden (lo único que guarda el back). */
